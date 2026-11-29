@@ -31,23 +31,21 @@ fi
 
 setup_yosys ()
 {
-    # OSS-CAD-SUITE most likely has a more recent version of tools,
-    # so we should prioritize that over system install
-    if [ -d ~/oss-cad-suite ]
-    then
-        if [[ "$OSTYPE" = "darwin"* ]] ; then
-            remove_macos_quarantine_attr ~/oss-cad-suite
-        fi
+    for dir_parent in ~ ~/Downloads /Applications
+    do
+        dir="$dir_parent/oss-cad-suite"
 
-        source ~/oss-cad-suite/environment
-    elif [ -d ~/Downloads/oss-cad-suite ]
-    then
-        if [[ "$OSTYPE" = "darwin"* ]] ; then
-            remove_macos_quarantine_attr ~/Downloads/oss-cad-suite
-        fi
+        if [ -f "$dir/environment" ]
+        then
+            if [[ "$OSTYPE" = darwin* ]]
+            then
+                remove_macos_quarantine_attr "$dir"
+            fi
 
-        source ~/Downloads/oss-cad-suite/environment
-    fi
+            source "$dir/environment"
+            break
+        fi
+    done
 
     is_command_available_or_error "yosys" "" ". Either install it from \
         OSS-CAD-SUITE: https://github.com/YosysHQ/oss-cad-suite-build  \
