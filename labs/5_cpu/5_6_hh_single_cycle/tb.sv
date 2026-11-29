@@ -16,58 +16,21 @@ module tb;
 
     logic        clk;
     logic        rst;
-
     wire  [31:0] imAddr;     // instruction memory address
     wire  [31:0] imData;     // instruction memory data
-
-    logic [ 4:0] regAddr;    // debug access reg address
-    wire  [31:0] regData;    // debug access reg data
-
-    wire  [31:0] PC;
     wire  [31:0] wRAMData;   // data for writing to RAM
-    wire  [31:0] rRAMData;   // data read from  RAM
-    wire  [31:0] dAddr;      // addres for RAM
     wire  [31:0] ALUResult;  //
     wire         we;         // enable write to data memory
 
-    riscvsingle cpu
+system cpu_single
     (
         .clk        ( clk       ),
         .reset      ( rst       ),
-        .PC         ( PC        ),
-        .Instr      ( imData    ) ,
-        .MemWrite   ( we        ),
+        .imAddr     ( imAddr    ),
+        .imData     ( imData    ),
         .ALUResult  ( ALUResult ),
-        .WriteData  ( wRAMData  ),
-        .ReadData   ( rRAMData  )
-    );
-
-    //------------------------------------------------------------------------
-
-    assign imAddr = PC >> 2;
-
-    instruction_rom
-    # (
-        .SIZE (`INSTRUCTION_ROM_DEPTH),
-        .NAME (`PROGRAM_FILE_NAME)
-    )
-    i_rom
-    (
-        .a  ( imAddr ),
-        .rd ( imData )
-    );
-
-    //------------------------------------------------------------------------
-
-    assign dAddr = ALUResult;
-
-    dmem i_dmem
-    (
-        .clk ( clk      ),
-        .we  ( we       ),
-        .a   ( dAddr    ),
-        .wd  ( wRAMData ),
-        .rd  ( rRAMData )
+        .wRAMData   ( wRAMData  ),
+        .we         ( we        )
     );
 
     //------------------------------------------------------------------------
@@ -110,7 +73,7 @@ module tb;
             $dumpvars;
         `endif
 
-        regAddr <= 5'd10;  // a0 register used for I/O
+
 
         @ (negedge rst);
 
@@ -122,12 +85,13 @@ module tb;
 
                 if (we)
                 begin
-                    if (dAddr === 108 & wRAMData === 32'hABCDE7D5)
+                    if (ALUResult === 32'h6C & wRAMData === 32'hABCDE7D5)
                     begin
+                        @(posedge clk)
                         $display ("Simulation succeeded");
                         `STOP_OR_FINISH;
                     end
-                    else if (dAddr !== 96)
+                    else if (ALUResult !== 32'h60)
                     begin
                         $display ("Simulation failed");
                         `STOP_OR_FINISH;
@@ -187,14 +151,7 @@ module tb;
 
             `STOP_OR_FINISH;
         end
-
-        if (regData !== prev_regData)
-            $write (" %h", regData);
-        else
-            $write ("         ");
-
         prev_imAddr  <= imAddr;
-        prev_regData <= regData;
 
         $display;
     end
