@@ -71,58 +71,22 @@ module lab_top
 
     //------------------------------------------------------------------------
 
-    wire [ 4:0] regAddr;    // debug access reg address
-    wire [31:0] regData;    // debug access reg data
     wire [31:0] imAddr;     // instruction memory address
-    wire [31:0] imData;     // instruction memory data
-    wire [31:0] wRAMData;   // data for writing to RAM
-    wire [31:0] rRAMData;   // data read from  RAM
-    wire [31:0] dAddr;      // addres for RAM
     wire [31:0] ALUResult;  //
+    wire [31:0] wRAMData;   // data for writing to RAM
     wire        we;         // enable write to data memory
     wire [31:0] PC;         //
 
-    riscvsingle cpu
+    system cpu_single
     (
         .clk        ( slow_clk  ),
         .reset      ( rst       ),
-        .PC         ( PC        ),
-        .Instr      ( imData    ) ,
-        .MemWrite   ( we        ),
+        .imAddr     ( imAddr    ),
+        .imData     (           ),
         .ALUResult  ( ALUResult ),
-        .WriteData  ( wRAMData  ),
-        .ReadData   ( rRAMData  )
+        .wRAMData   ( wRAMData  ),
+        .we         ( we        )
     );
-
-    //------------------------------------------------------------------------
-
-    assign imAddr = PC >> 2;
-
-    instruction_rom
-    # (
-        .SIZE (`INSTRUCTION_ROM_DEPTH),
-        .NAME (`PROGRAM_FILE_NAME)
-    )
-    i_rom
-    (
-        .a  ( imAddr ),
-        .rd ( imData )
-    );
-
-    //------------------------------------------------------------------------
-
-    assign dAddr = ALUResult;
-
-    dmem i_dmem
-    (
-        .clk ( clk      ),
-        .we  ( we       ),
-        .a   ( dAddr    ),
-        .wd  ( wRAMData ),
-        .rd  ( rRAMData )
-    );
-
-    //------------------------------------------------------------------------
 
     `ifdef USE_RISCVTEST_HEX
         assign led [0]            = we;
@@ -135,8 +99,14 @@ module lab_top
 
     localparam w_number = w_digit * 4;
 
-    wire [w_number - 1:0] number
-        = w_number' ( key [0] ? ALUResult : imAddr );
+    wire [w_number - 1:0] number;
+
+    `ifdef USE_RISCVTEST_HEX
+       assign number = w_number' ( key [0] ? wRAMData : imAddr );
+    `else
+       assign number = w_number' ( key [0] ? ALUResult : imAddr );
+    `endif
+
 
     seven_segment_display
     # (
