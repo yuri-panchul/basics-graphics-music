@@ -53,13 +53,13 @@
 | Xilinx | Digilent | basys3 | Artix-7 | Vivado, любая версия † | нет | VGA |
 | Xilinx | Digilent | cmod_s7 | Spartan-7 | Vivado, любая версия † | нет | нет |
 | Xilinx | Digilent | eclypse_z7 | Zynq-7000 | Vivado, любая версия † | всегда | нет |
+| Xilinx | MicroPhase | microphase_a7_lite_35t | Artix-7 | Vivado, любая версия † | всегда | HDMI/DVI |
 | Xilinx | Digilent | nexys4 | Artix-7 | Vivado, любая версия † | нет | VGA |
 | Xilinx | Digilent | nexys4_ddr | Artix-7 | Vivado, любая версия † | нет | нет |
 | Xilinx | Digilent | nexys_a7_100 | Artix-7 | Vivado, любая версия † | нет | нет |
 | Xilinx | Digilent | nexys_a7_50 | Artix-7 | Vivado, любая версия † | нет | нет |
 | Xilinx | Digilent | zybo_z7 | Zynq-7000 | Vivado, любая версия † | нет | нет |
 | Xilinx | QMTech | qmtech_kintex_7 | Kintex-7 | Vivado, любая версия † | нет | нет |
-| Xilinx | неизвестно | a7_lite_35t | Artix-7 | Vivado, любая версия † | всегда | HDMI/DVI |
 
 † Одна из границ этого диапазона здесь не измерена.
 
