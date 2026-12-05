@@ -1,0 +1,263 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Comparing Bash coding by three LLMs (Claude Opus 5.5)</title>
+<style>
+:root {
+  --bg: #fbfaf7; --fg: #1c1d21; --muted: #5d5f6b; --rule: #e3e0d8; --panel: #f2f0ea; --code-bg: #f4f2ec;
+  --accent: #0b5cad; --pass: #0b7a52; --pass-bg: #e2f3ea; --fail: #b3261e; --fail-bg: #fbe7e5;
+  --add: #e3f4e8; --del: #fbe8e6; --pro: #0b7a52; --con: #b3261e;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #15161a; --fg: #e6e4df; --muted: #a2a3ad; --rule: #2d2f36; --panel: #1f2126; --code-bg: #1b1d22;
+    --accent: #79b0ff; --pass: #4fd49a; --pass-bg: #123326; --fail: #ff8a7f; --fail-bg: #3a1c1b;
+    --add: #13301f; --del: #3a1c1b; --pro: #4fd49a; --con: #ff8a7f;
+    color-scheme: dark;
+  }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--fg);
+  font: 16px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", "Helvetica Neue", Arial, sans-serif; }
+main { max-width: 1040px; margin: 0 auto; padding-block: 28px 64px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+header { border-bottom: 1px solid var(--rule); padding-bottom: 16px; }
+.model { margin: 0; font-size: 15px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: var(--accent); }
+.model span { font-weight: 400; text-transform: none; letter-spacing: 0; color: var(--muted); }
+h1 { font-size: 30px; line-height: 1.2; margin: 6px 0; text-wrap: balance; }
+h2 { font-size: 21px; margin: 38px 0 10px; }
+h3 { font-size: 16px; margin: 18px 0 6px; }
+.sub, .muted { color: var(--muted); font-size: 14px; }
+.coi { background: var(--panel); border-left: 4px solid var(--accent); padding: 10px 14px; border-radius: 0 8px 8px 0; font-size: 14.5px; }
+p, li { max-width: 80ch; }
+code, pre { font-family: ui-monospace, "SFMono-Regular", "JetBrains Mono", "DejaVu Sans Mono", Menlo, Consolas, monospace; }
+code { font-size: 0.86em; background: var(--panel); padding: 1px 5px; border-radius: 4px; overflow-wrap: anywhere; }
+.code { background: var(--code-bg); border: 1px solid var(--rule); border-radius: 8px; overflow-x: auto; margin: 10px 0 14px; }
+.code pre { margin: 0; padding: 12px 14px; font-size: 12.5px; line-height: 1.5; }
+.diff span { display: block; white-space: pre; min-height: 1.5em; }
+.diff .add { background: var(--add); } .diff .del { background: var(--del); } .diff .hunk { color: var(--muted); }
+.pc { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+@media (max-width: 760px) { .pc { grid-template-columns: 1fr; } }
+.pc > div { min-width: 0; border: 1px solid var(--rule); border-radius: 8px; padding: 2px 16px 6px; }
+.pros h3 { color: var(--pro); } .cons h3 { color: var(--con); }
+.pc li { margin-bottom: 6px; font-size: 15px; }
+table { border-collapse: collapse; font-size: 14px; margin: 10px 0 16px; }
+th, td { border: 1px solid var(--rule); padding: 6px 9px; text-align: left; vertical-align: top; }
+th { background: var(--panel); }
+.table-wrap { overflow-x: auto; }
+.files, .cmp { display: block; overflow-x: auto; }
+.cmp td:first-child { color: var(--muted); white-space: nowrap; }
+.res td:first-child code { white-space: nowrap; overflow-wrap: normal; }
+.res td.notes { font-size: 12.5px; max-width: 360px; }
+.res tr.tot td { background: var(--panel); }
+.b { display: inline-block; padding: 0 8px; border-radius: 10px; font-size: 12px; font-weight: 700; }
+.b.pass { color: var(--pass); background: var(--pass-bg); }
+.b.fail { color: var(--fail); background: var(--fail-bg); }
+pre.prompt { background: var(--code-bg); border: 1px solid var(--rule); border-left: 3px solid var(--accent); border-radius: 6px;
+  padding: 12px 14px; white-space: pre-wrap; overflow-wrap: anywhere; font-size: 13.5px; }
+</style>
+</head>
+<body>
+<main>
+
+<header>
+  <p class="model">Claude Opus 5.5 <span>(claude-opus-5-5)</span></p>
+  <h1>Comparing Bash coding by three LLMs</h1>
+  <p class="sub">basics-graphics-music · <code>scripts/steps/00_setup_icarus.source_bash</code> · support for <code>sv_file_list.f</code> in the Icarus simulation step · 27 November 2026</p>
+  <p class="coi"><b>Conflict of interest.</b> Claude wrote this report and is one of the three competitors. To keep it checkable, every result below comes from runs made for this report: Codex's own regression suite, run against all four scripts, and a neutral case matrix run the same way. Claude's own weaknesses are listed as plainly as the others'.</p>
+</header>
+
+<section>
+  <h2>1. The task and the four files</h2>
+  <p>Yuri asked for this change: when a lab has <code>sv_file_list.f</code>, the Icarus simulation step should compile the files it lists, in its order, instead of finding the files itself. The motivation is SystemVerilog packages, which have to be compiled before the files that import it; the repository does not <code>`include</code> packages. The Vivado flow (<code>scripts/fpga/xilinx_vivado_synthesize.tcl</code>) already reads the same file: it adds <code>../$line</code> for every non-empty line, after the lab's own <code>*.sv</code> and <code>*.v</code> files (except <code>tb.sv</code>) and with <code>labs/common</code> and <code>peripherals</code> always included.</p>
+  <table class="files">
+    <tr><th></th><th>File</th><th>Branch and commit</th><th>Lines</th><th>Other files in the commit</th></tr>
+    <tr><td>Baseline</td><td><code>~/projects/…/00_setup_icarus.source_bash</code></td><td><code>main</code> at <code>42d96ecb</code></td><td>229</td><td></td></tr>
+    <tr><td>Claude</td><td><code>~/claude/…</code></td><td><code>sv_file_list_icarus_claude</code>, <code>dc104a94</code>, 15:20:17</td><td>262 (+35 −2)</td><td>the 5_5_1 lab's <code>tb.sv</code> (<code>`ifdef SIMULATION</code>)</td></tr>
+    <tr><td>Codex</td><td><code>~/codex/…</code></td><td><code>sv_file_list_icarus_codex</code>, <code>8cb33921</code>, 15:20:35</td><td>244 (+23 −8)</td><td><code>scripts/README.md</code> (+47), <code>scripts/tests/test_icarus_file_list.py</code> (202 lines)</td></tr>
+    <tr><td>Grok</td><td><code>~/grok/…</code></td><td><code>sv_file_list_icarus_grok</code>, <code>814c3b61</code>, 15:20:52</td><td>261 (+34 −2)</td><td>none</td></tr>
+  </table>
+  <p>The baseline compiles <code>../*.sv</code>, then <code>labs/common/*.sv</code>, then <code>peripherals/*.sv</code>, then <code>../*.v</code>, from <code>run/</code>:</p>
+  <div class="code"><pre>run_icarus_verilog ()
+{
+    is_command_available_or_error_and_install iverilog
+
+    local icarus_language_option
+    icarus_verilog_choose_language_option
+
+    rars_assembly
+
+    #-------------------------------------------------------------------------
+
+    shopt -s nullglob
+
+    iverilog &quot;$icarus_language_option&quot; -s tb                                 \
+         -I .. -I ../cpu -I &quot;$lab_dir/common&quot; -I &quot;$package_dir/peripherals&quot;  \
+            ../*.sv &quot;$lab_dir/common&quot;/*.sv &quot;$package_dir/peripherals&quot;/*.sv   \
+            ../*.v                                                           \
+        2&gt;&amp;1 | tee &quot;$log&quot;
+
+    shopt -u nullglob
+
+    #-------------------------------------------------------------------------
+
+    vvp a.out 2&gt;&amp;1 | tee &quot;$log&quot;</pre></div>
+</section>
+
+<section>
+  <h2>2. Summary</h2>
+  <table class="cmp">
+    <tr><th></th><th>Claude</th><th>Codex</th><th>Grok</th></tr>
+    <tr><td>Approach</td><td>Bash reads the list into an array; lab globs replaced</td><td><code>iverilog -f sv_file_list.f</code>, run from the lab folder</td><td>Bash reads the list into an array; lab globs replaced</td></tr>
+    <tr><td>What the list replaces</td><td>the lab's own files</td><td><b>everything</b>, labs/common and peripherals too</td><td>the lab's own files</td></tr>
+    <tr><td>Same meaning as the Vivado reader</td><td>yes</td><td>no: different sources and syntax</td><td>mostly; comments and trimming are Icarus-only</td></tr>
+    <tr><td>List syntax</td><td>one path per non-empty line</td><td>full Icarus command-file syntax</td><td>one path per line; whole-line <code>#</code> and <code>//</code> comments; trimmed</td></tr>
+    <tr><td>Neutral matrix</td><td>14/18</td><td>16/18</td><td>16/18</td></tr>
+    <tr><td>Codex's suite</td><td>3/6</td><td>6/6</td><td>3/6</td></tr>
+    <tr><td>Follows AGENTS.md shell style</td><td>yes</td><td>mostly: misaligned backslashes</td><td>no: three uncommented expansions</td></tr>
+    <tr><td>Tests and docs committed</td><td>no (tests run in the session only)</td><td><b>yes</b>: README section and regression test</td><td>no</td></tr>
+    <tr><td>Vivado reading <code>tb.sv</code> from the list</td><td>handled in the lab's <code>tb.sv</code></td><td>not addressed</td><td>not addressed</td></tr>
+  </table>
+  <p>In short: <b>Codex</b> did the most complete engineering job (native Icarus format, documentation, a real regression test), but its list means something different from the list the Vivado flow reads from the same file. <b>Claude</b> and <b>Grok</b> kept the meaning of the existing Vivado reader, which matters because one <code>sv_file_list.f</code> serves both flows, but neither committed tests or documentation. Grok added tolerance for comments and stray spaces that only Icarus gets, and skipped the comments AGENTS.md asks for.</p>
+</section>
+
+<section>
+  <h2>3. Claude</h2>
+  <div class="code"><pre class="diff"><span class="hunk">@@ -117,12 +117,45 @@</span><span class="ctx"> </span><span class="ctx">     #-------------------------------------------------------------------------</span><span class="ctx"> </span><span class="add">+    # If the lab has sv_file_list.f, compile the lab&#x27;s own files in the</span><span class="add">+    # order the list gives, instead of all ../*.sv and ../*.v files.</span><span class="add">+    # This is needed when a package has to be compiled before the files</span><span class="add">+    # that import it. The list has to include tb.sv. Its paths are</span><span class="add">+    # relative to the lab directory, as in the Vivado flow.</span><span class="add">+</span><span class="add">+    local sv_file_list=../sv_file_list.f</span><span class="add">+    local lab_sv_files=()</span><span class="add">+    local lab_v_files=()</span><span class="add">+    local line</span><span class="add">+</span><span class="ctx">     shopt -s nullglob</span><span class="ctx"> </span><span class="add">+    if [ -f &quot;$sv_file_list&quot; ]</span><span class="add">+    then</span><span class="add">+        while IFS= read -r line || [ -n &quot;$line&quot; ]</span><span class="add">+        do</span><span class="add">+            # ${line%$&#x27;\r&#x27;} removes a trailing carriage return,</span><span class="add">+            # so a list with Windows line endings works too</span><span class="add">+            line=${line%$&#x27;\r&#x27;}</span><span class="add">+</span><span class="add">+            if [ -n &quot;$line&quot; ]</span><span class="add">+            then</span><span class="add">+                lab_sv_files+=(&quot;../$line&quot;)</span><span class="add">+            fi</span><span class="add">+        done &lt; &quot;$sv_file_list&quot;</span><span class="add">+    else</span><span class="add">+        lab_sv_files=(../*.sv)</span><span class="add">+        lab_v_files=(../*.v)</span><span class="add">+    fi</span><span class="add">+</span><span class="add">+    # ${array[@]+&quot;${array[@]}&quot;} expands to the array elements, or to nothing</span><span class="add">+    # for an empty array; a plain &quot;${array[@]}&quot; fails under set -u in Bash</span><span class="add">+    # older than 4.4, such as the Bash 3.2 that comes with macOS</span><span class="ctx">     iverilog &quot;$icarus_language_option&quot; -s tb                                 \</span><span class="ctx">          -I .. -I ../cpu -I &quot;$lab_dir/common&quot; -I &quot;$package_dir/peripherals&quot;  \</span><span class="del">-            ../*.sv &quot;$lab_dir/common&quot;/*.sv &quot;$package_dir/peripherals&quot;/*.sv   \</span><span class="del">-            ../*.v                                                           \</span><span class="add">+            ${lab_sv_files[@]+&quot;${lab_sv_files[@]}&quot;}                          \</span><span class="add">+            &quot;$lab_dir/common&quot;/*.sv &quot;$package_dir/peripherals&quot;/*.sv           \</span><span class="add">+            ${lab_v_files[@]+&quot;${lab_v_files[@]}&quot;}                            \</span><span class="ctx">         2&gt;&amp;1 | tee &quot;$log&quot;</span><span class="ctx"> </span><span class="ctx">     shopt -u nullglob</span></pre></div>
+  <div class="pc">
+    <div class="pros"><h3>Pros</h3><ul>
+      <li>labs/common and peripherals stay on the command line, so labs that use shared modules (<code>strobe_gen</code>, <code>seven_segment_display</code> and so on) don't have to list them. That is also what the Vivado flow does with the same file.</li>
+      <li>The list format matches the Vivado reader: one lab-relative path per non-empty line. A list that works in one flow works in the other.</li>
+      <li>Handles CRLF line endings, blank lines, a last line without a newline, and spaces in file names (array elements, not word splitting).</li>
+      <li>Labs without a list get exactly the old command, in the old order: <code>../*.sv</code>, common, peripherals, <code>../*.v</code>.</li>
+      <li>Empty arrays are safe under <code>set -u</code> in Bash 3.2 (macOS) through <code>${a[@]+"${a[@]}"}</code>.</li>
+      <li>Follows AGENTS.md: both non-obvious expansions have a comment directly above; continuation backslashes aligned at one column; blank-line rules.</li>
+      <li>Also solved the follow-on problem that the Vivado flow reads <code>tb.sv</code> from the list, by wrapping the testbench in <code>`ifdef SIMULATION</code>, as Yuri asked. Detailed commit message.</li>
+    </ul></div>
+    <div class="cons"><h3>Cons</h3><ul>
+      <li>No comments in the list: a <code>#</code> or <code>//</code> line becomes a missing-file error. (The Vivado reader has the same limit.)</li>
+      <li>Absolute paths fail, because every entry gets a <code>../</code> prefix. (Same in the Vivado reader.)</li>
+      <li>A labs/common file named in the list is compiled twice and fails with <code>already been declared</code>.</li>
+      <li>No regression test and no README text committed; everything was tested by hand in the session.</li>
+      <li><code>lab_sv_files</code> also holds any <code>.v</code> files from the list: a misleading name.</li>
+      <li>Did not point out that the APS lab's list lacks <code>tb.sv</code> and <code>lab_top.sv</code>.</li>
+    </ul></div>
+  </div>
+</section>
+
+<section>
+  <h2>4. Codex</h2>
+  <div class="code"><pre class="diff"><span class="hunk">@@ -117,15 +117,30 @@</span><span class="ctx"> </span><span class="ctx">     #-------------------------------------------------------------------------</span><span class="ctx"> </span><span class="del">-    shopt -s nullglob</span><span class="add">+    if [ -f ../sv_file_list.f ]</span><span class="add">+    then</span><span class="add">+        # Icarus resolves command-file paths from its working directory.</span><span class="add">+        # Compile from the lab so list entries are lab-relative, but keep</span><span class="add">+        # the output and subsequent simulation in run/.</span><span class="add">+</span><span class="add">+        (</span><span class="add">+            cd ..</span><span class="add">+</span><span class="add">+            iverilog &quot;$icarus_language_option&quot; -s tb -o run/a.out             \</span><span class="add">+                -I run -I . -I cpu -I &quot;$lab_dir/common&quot;                     \</span><span class="add">+                -I &quot;$package_dir/peripherals&quot; -f sv_file_list.f</span><span class="add">+        ) 2&gt;&amp;1 | tee &quot;$log&quot;</span><span class="add">+    else</span><span class="add">+        shopt -s nullglob</span><span class="add">+</span><span class="add">+        iverilog &quot;$icarus_language_option&quot; -s tb                                 \</span><span class="add">+             -I .. -I ../cpu -I &quot;$lab_dir/common&quot; -I &quot;$package_dir/peripherals&quot;  \</span><span class="add">+                ../*.sv &quot;$lab_dir/common&quot;/*.sv &quot;$package_dir/peripherals&quot;/*.sv   \</span><span class="add">+                ../*.v                                                           \</span><span class="add">+            2&gt;&amp;1 | tee &quot;$log&quot;</span><span class="ctx"> </span><span class="del">-    iverilog &quot;$icarus_language_option&quot; -s tb                                 \</span><span class="del">-         -I .. -I ../cpu -I &quot;$lab_dir/common&quot; -I &quot;$package_dir/peripherals&quot;  \</span><span class="del">-            ../*.sv &quot;$lab_dir/common&quot;/*.sv &quot;$package_dir/peripherals&quot;/*.sv   \</span><span class="del">-            ../*.v                                                           \</span><span class="del">-        2&gt;&amp;1 | tee &quot;$log&quot;</span><span class="del">-</span><span class="del">-    shopt -u nullglob</span><span class="add">+        shopt -u nullglob</span><span class="add">+    fi</span><span class="ctx"> </span><span class="ctx">     #-------------------------------------------------------------------------</span><span class="ctx"> </span></pre></div>
+  <div class="pc">
+    <div class="pros"><h3>Pros</h3><ul>
+      <li>Uses Icarus's own command-file format through <code>iverilog -f</code>. Comments of every kind, <code>+incdir+</code>, <code>+define+</code>, nested <code>-f</code>, absolute paths and spaces in names all work, with no parsing code in Bash.</li>
+      <li>The simplest logic: no arrays, so no Bash 3.2 workaround; the old command stays word for word in the <code>else</code> branch.</li>
+      <li>Keeps the include paths equivalent after changing directory, including a new <code>-I run</code> for headers generated into <code>run/</code>. Careful work.</li>
+      <li>The only one with documentation: a <code>scripts/README.md</code> section with an example, the path rules and failure behaviour.</li>
+      <li>The only one with a committed regression test: six cases that source the real function, use a repository path with spaces, cover CRLF and nested lists, and check that an old <code>a.out</code> never runs after a failed compile.</li>
+      <li>Its README flags that the APS lab's list is incomplete.</li>
+    </ul></div>
+    <div class="cons"><h3>Cons</h3><ul>
+      <li>The list replaces labs/common and peripherals as well. A lab that uses a shared module must list it with a path that depends on the lab's depth (<code>../../common/…</code>). The Vivado flow always adds those folders, so the two flows read one file with two meanings: a shared file listed for Icarus is also picked up by Vivado's own labs/common glob (what Vivado then does was not tested; it isn't installed here).</li>
+      <li>The extra syntax (comments, <code>+incdir+</code>, <code>+define+</code>, <code>-f</code>) is unknown to the Vivado reader, which takes every non-empty line as a file name. The README doesn't mention that Vivado reads the same file.</li>
+      <li>A list whose last line has no newline fails: <code>File name not terminated</code>. That is an Icarus parser limit, but the script neither works around it nor documents it.</li>
+      <li>Compiles from the lab folder in a subshell and writes <code>-o run/a.out</code>, which ties it to the run folder's name.</li>
+      <li>Style: the new block's continuation backslashes are at columns 79 and 77; the re-indented old block runs to column 82.</li>
+      <li>One-line commit message with no body. The <code>tb.sv</code>-in-Vivado question is not addressed (Claude doesn't know what Codex was asked).</li>
+    </ul></div>
+  </div>
+  <p>Codex's README addition:</p>
+  <div class="code"><pre class="diff"><span class="hunk">@@ -141,6 +141,53 @@ Run the isolated regression suite without Quartus installed:</span><span class="ctx"> python3 scripts/tests/test_quartus_discovery.py</span><span class="ctx"> ```</span><span class="ctx"> </span><span class="add">+## Icarus Verilog source lists</span><span class="add">+</span><span class="add">+When `02_simulate_rtl.bash` selects Icarus Verilog, it checks for</span><span class="add">+`sv_file_list.f` beside the lab&#x27;s script (one directory above `run/`). If</span><span class="add">+present, this file replaces **all** automatic source discovery, including</span><span class="add">+the shared sources in `labs/common` and `peripherals`. Include the `tb`</span><span class="add">+testbench, `lab_top.sv` when used, and every required dependency. For example:</span><span class="add">+</span><span class="add">+```text</span><span class="add">+# Put packages before the modules that use them.</span><span class="add">+rtl/types_pkg.sv</span><span class="add">+rtl/core.sv</span><span class="add">+lab_top.sv</span><span class="add">+tb.sv</span><span class="add">+```</span><span class="add">+</span><span class="add">+Paths are relative to the lab directory, not `run/`; absolute paths also work.</span><span class="add">+Shared sources must be listed explicitly when needed. For a lab under</span><span class="add">+`labs/1_basics/&lt;lab&gt;`, their paths start with `../../common/` and</span><span class="add">+`../../../peripherals/`. The existing APS list in `labs/5_cpu/5_5_aps` is</span><span class="add">+incomplete for standalone simulation: it omits `tb.sv` and `lab_top.sv`.</span><span class="add">+</span><span class="add">+The script passes the list directly to `iverilog -f`, preserving its order</span><span class="add">+and using the native [Icarus command-file format](https://steveicarus.github.io/iverilog/usage/command_files.html).</span><span class="add">+Use one source path per line, without shell quotes or wildcards. Blank lines,</span><span class="add">+comments, `+incdir+`, `+define+`, and nested `-f` lists are supported by Icarus.</span><span class="add">+Paths inside nested lists also resolve from the lab directory. A path containing</span><span class="add">+spaces stays on one unquoted line.</span><span class="add">+</span><span class="add">+Compilation runs in the lab directory and writes `run/a.out`. The existing</span><span class="add">+language-version selection and `-s tb` remain in use. Include search paths</span><span class="add">+cover the lab, its `cpu` and `run` directories, `labs/common`, and</span><span class="add">+`peripherals`; include paths do not automatically compile their source files.</span><span class="add">+Assembly, `vvp`, memory files, and waveforms continue to use `run/`.</span><span class="add">+A missing listed source, malformed list, or incomplete design fails compilation</span><span class="add">+without falling back to discovery or running an old `a.out`.</span><span class="add">+</span><span class="add">+Without `sv_file_list.f`, the script retains its original source globs:</span><span class="add">+lab `*.sv`, `labs/common/*.sv`, `peripherals/*.sv`, then lab `*.v`.</span><span class="add">+The existing Questa selection is unchanged.</span><span class="add">+</span><span class="add">+Run the regression tests with Bash, Python 3, `iverilog`, and `vvp` installed:</span><span class="add">+</span><span class="add">+```sh</span><span class="add">+python3 -B scripts/tests/test_icarus_file_list.py</span><span class="add">+```</span><span class="add">+</span><span class="ctx"> ## Strict Bash settings</span><span class="ctx"> </span><span class="ctx"> [The article about these settings.](https://vaneyckt.io/posts/safer_bash_scripts_with_set_euxo_pipefail)</span></pre></div>
+</section>
+
+<section>
+  <h2>5. Grok</h2>
+  <div class="code"><pre class="diff"><span class="hunk">@@ -117,12 +117,44 @@</span><span class="ctx"> </span><span class="ctx">     #-------------------------------------------------------------------------</span><span class="ctx"> </span><span class="add">+    # A lab sv_file_list.f replaces the ../*.sv and ../*.v listing.</span><span class="add">+    # Paths in that file are relative to the lab directory, one source</span><span class="add">+    # per line, in compile order. Blank lines and comments are skipped.</span><span class="add">+    # labs/common and peripherals are still compiled after those sources.</span><span class="add">+</span><span class="add">+    local sv_file_list=../sv_file_list.f</span><span class="add">+    local -a lab_sources=()</span><span class="add">+    local -a lab_v_files=()</span><span class="add">+    local line</span><span class="add">+</span><span class="ctx">     shopt -s nullglob</span><span class="ctx"> </span><span class="add">+    if [ -f &quot;$sv_file_list&quot; ]</span><span class="add">+    then</span><span class="add">+        while IFS= read -r line || [ -n &quot;$line&quot; ]</span><span class="add">+        do</span><span class="add">+            line=${line%$&#x27;\r&#x27;}</span><span class="add">+            line=&quot;${line#&quot;${line%%[![:space:]]*}&quot;}&quot;</span><span class="add">+            line=&quot;${line%&quot;${line##*[![:space:]]}&quot;}&quot;</span><span class="add">+</span><span class="add">+            case $line in</span><span class="add">+                &#x27;&#x27; | \#* | //* ) continue ;;</span><span class="add">+            esac</span><span class="add">+</span><span class="add">+            lab_sources+=(&quot;../$line&quot;)</span><span class="add">+        done &lt; &quot;$sv_file_list&quot;</span><span class="add">+    else</span><span class="add">+        lab_sources=(../*.sv)</span><span class="add">+        lab_v_files=(../*.v)</span><span class="add">+    fi</span><span class="add">+</span><span class="add">+    # ${name[@]+&quot;${name[@]}&quot;} is empty when the array is empty. A plain</span><span class="add">+    # &quot;${name[@]}&quot; under set -u fails on Bash 3.2, which macOS still ships.</span><span class="ctx">     iverilog &quot;$icarus_language_option&quot; -s tb                                 \</span><span class="ctx">          -I .. -I ../cpu -I &quot;$lab_dir/common&quot; -I &quot;$package_dir/peripherals&quot;  \</span><span class="del">-            ../*.sv &quot;$lab_dir/common&quot;/*.sv &quot;$package_dir/peripherals&quot;/*.sv   \</span><span class="del">-            ../*.v                                                           \</span><span class="add">+            ${lab_sources[@]+&quot;${lab_sources[@]}&quot;}                            \</span><span class="add">+            &quot;$lab_dir/common&quot;/*.sv &quot;$package_dir/peripherals&quot;/*.sv           \</span><span class="add">+            ${lab_v_files[@]+&quot;${lab_v_files[@]}&quot;}                            \</span><span class="ctx">         2&gt;&amp;1 | tee &quot;$log&quot;</span><span class="ctx"> </span><span class="ctx">     shopt -u nullglob</span></pre></div>
+  <div class="pc">
+    <div class="pros"><h3>Pros</h3><ul>
+      <li>Same design as Claude's (lab files from the list, shared folders kept), so the same compatibility with existing labs and with the Vivado flow's handling of shared folders.</li>
+      <li>More forgiving reader: trims leading and trailing whitespace and skips whole-line <code>#</code> and <code>//</code> comments. Also handles CRLF, blank lines, a missing final newline and spaces in names.</li>
+      <li>Clearer names: <code>lab_sources</code>, and <code>local -a</code> to declare arrays.</li>
+      <li>Bash 3.2 safe for empty arrays, with an explanatory comment.</li>
+    </ul></div>
+    <div class="cons"><h3>Cons</h3><ul>
+      <li>Three non-obvious expansions have no explanation: the CR strip and the two trimming lines (<code>${line#"${line%%[![:space:]]*}"}</code> and its mirror). AGENTS.md asks for a comment above each.</li>
+      <li>The comment and whitespace tolerance exists only in Icarus. The same list then fails in the Vivado reader, so the leniency hides an error until a Vivado build.</li>
+      <li>Like Claude's: absolute paths and explicitly listed labs/common files fail. Block comments and a <code>//</code> after a path are not handled.</li>
+      <li>No tests or documentation; a two-line commit message whose subject ends with a period. The <code>tb.sv</code>-in-Vivado question is not addressed.</li>
+      <li>Very close to Claude's version: same structure, the same names <code>sv_file_list</code>, <code>lab_v_files</code> and <code>line</code>, and the same <code>${a[@]+…}</code> idiom with a similar comment. Claude's version sat in <code>~/projects</code> (Yuri's clone) from about 14:40 until 15:05; Grok's clone was made at 15:01. Git can't show whether Grok read it, and it may be convergent design.</li>
+    </ul></div>
+  </div>
+</section>
+
+<section>
+  <h2>6. Test results</h2>
+  <h3>Neutral case matrix</h3>
+  <p>Each case builds a lab inside a temporary <code>repo with spaces</code>, sources the real script through a stand-in <code>00_setup.source_bash</code> (Codex's technique), puts a runnable old <code>a.out</code> in <code>run/</code>, and runs <code>run_icarus_verilog</code> with Icarus Verilog 12.0. The two <code>real_*</code> cases use copies of real labs; <code>real_5_5_1</code> must show <code>ABCDEFGHIJGHIJGHIJ</code> on <code>led</code> in <code>dump.vcd</code>. The baseline ignores the list, so its column is for reference.</p>
+  <div class="table-wrap"><table class="res">
+    <tr><th>Case</th><th>What it checks</th><th>Baseline</th><th>Claude</th><th>Codex</th><th>Grok</th><th>Why it failed</th></tr>
+    <tr><td><code>package_order</code></td><td>Package file sorts after its user; the list puts it first<br><span class="muted">must simulate</span></td><td><span class="b fail">fail</span></td><td><span class="b pass">pass</span></td><td><span class="b pass">pass</span></td><td><span class="b pass">pass</span></td><td class="notes"></td></tr><tr><td><code>crlf</code></td><td>List with Windows line endings<br><span class="muted">must simulate</span></td><td><span class="b fail">fail</span></td><td><span class="b pass">pass</span></td><td><span class="b pass">pass</span></td><td><span class="b pass">pass</span></td><td class="notes"></td></tr><tr><td><code>blank_lines</code></td><td>Blank lines in the list<br><span class="muted">must simulate</span></td><td><span class="b fail">fail</span></td><td><span class="b pass">pass</span></td><td><span class="b pass">pass</span></td><td><span class="b pass">pass</span></td><td class="notes"></td></tr><tr><td><code>no_final_newline</code></td><td>Last line without a newline<br><span class="muted">must simulate</span></td><td><span class="b fail">fail</span></td><td><span class="b pass">pass</span></td><td><span class="b fail">fail</span></td><td><span class="b pass">pass</span></td><td class="notes"><b>Codex:</b> <code>list.f:1: ERROR: File name not terminated.</code> (Icarus command-file parser)</td></tr><tr><td><code>trailing_spaces</code></td><td>Trailing spaces after a path<br><span class="muted">must simulate</span></td><td><span class="b fail">fail</span></td><td><span class="b pass">pass</span></td><td><span class="b pass">pass</span></td><td><span class="b pass">pass</span></td><td class="notes">Claude passes only because <code>iverilog</code> itself trims file-name arguments; the Vivado reader would not.</td></tr><tr><td><code>hash_comment</code></td><td>A &#x27;# comment&#x27; line<br><span class="muted">must simulate</span></td><td><span class="b fail">fail</span></td><td><span class="b fail">fail</span></td><td><span class="b pass">pass</span></td><td><span class="b pass">pass</span></td><td class="notes"><b>Claude:</b> <code>../# packages first: No such file or directory</code></td></tr><tr><td><code>slash_comment</code></td><td>A &#x27;// comment&#x27; line<br><span class="muted">must simulate</span></td><td><span class="b fail">fail</span></td><td><span class="b fail">fail</span></td><td><span class="b pass">pass</span></td><td><span class="b pass">pass</span></td><td class="notes"><b>Claude:</b> <code>../// packages first: No such file or directory</code></td></tr><tr><td><code>space_in_name</code></td><td>A listed file name with a space<br><span class="muted">must simulate</span></td><td><span class="b fail">fail</span></td><td><span class="b pass">pass</span></td><td><span class="b pass">pass</span></td><td><span class="b pass">pass</span></td><td class="notes"></td></tr><tr><td><code>absolute_path</code></td><td>An absolute path in the list<br><span class="muted">must simulate</span></td><td><span class="b fail">fail</span></td><td><span class="b fail">fail</span></td><td><span class="b pass">pass</span></td><td><span class="b fail">fail</span></td><td class="notes"><b>Claude:</b> <code>../repo with spaces/labs/1_basics/example lab/z_pkg.sv: No such file or directory</code><br><b>Grok:</b> <code>../repo with spaces/labs/1_basics/example lab/z_pkg.sv: No such file or directory</code></td></tr><tr><td><code>common_unlisted</code></td><td>Lab uses a labs/common module it does not list<br><span class="muted">must simulate</span></td><td><span class="b pass">pass</span></td><td><span class="b pass">pass</span></td><td><span class="b fail">fail</span></td><td><span class="b pass">pass</span></td><td class="notes"><b>Codex:</b> <code>tb.sv:2: error: Unknown module type: helper</code></td></tr><tr><td><code>common_listed</code></td><td>List names a labs/common file explicitly<br><span class="muted">must simulate</span></td><td><span class="b pass">pass</span></td><td><span class="b fail">fail</span></td><td><span class="b pass">pass</span></td><td><span class="b fail">fail</span></td><td class="notes"><b>Claude:</b> <code>repo with spaces/labs/common/helper.sv:1: error: &#x27;helper&#x27; has already been declared in this scope.</code><br><b>Grok:</b> <code>repo with spaces/labs/common/helper.sv:1: error: &#x27;helper&#x27; has already been declared in this scope.</code></td></tr><tr><td><code>unlisted_lab_v</code></td><td>A broken lab .v file that the list does not name<br><span class="muted">must simulate</span></td><td><span class="b fail">fail</span></td><td><span class="b pass">pass</span></td><td><span class="b pass">pass</span></td><td><span class="b pass">pass</span></td><td class="notes"></td></tr><tr><td><code>run_dir_include</code></td><td>Include of a header generated into run/<br><span class="muted">must simulate</span></td><td><span class="b pass">pass</span></td><td><span class="b pass">pass</span></td><td><span class="b pass">pass</span></td><td><span class="b pass">pass</span></td><td class="notes"></td></tr><tr><td><code>missing_file</code></td><td>List names a missing file: must fail, vvp must not run<br><span class="muted">must fail cleanly</span></td><td><span class="b fail">fail</span></td><td><span class="b pass">pass</span></td><td><span class="b pass">pass</span></td><td><span class="b pass">pass</span></td><td class="notes"></td></tr><tr><td><code>empty_list</code></td><td>Empty list: must fail, vvp must not run<br><span class="muted">must fail cleanly</span></td><td><span class="b fail">fail</span></td><td><span class="b pass">pass</span></td><td><span class="b pass">pass</span></td><td><span class="b pass">pass</span></td><td class="notes"></td></tr><tr><td><code>no_list</code></td><td>No list: lab .sv and .v, labs/common all compiled<br><span class="muted">must simulate</span></td><td><span class="b pass">pass</span></td><td><span class="b pass">pass</span></td><td><span class="b pass">pass</span></td><td><span class="b pass">pass</span></td><td class="notes"></td></tr><tr><td><code>real_5_5_1</code></td><td>Real lab 5_5_1 with its sv_file_list.f<br><span class="muted">must simulate</span></td><td><span class="b fail">fail</span></td><td><span class="b pass">pass</span></td><td><span class="b pass">pass</span></td><td><span class="b pass">pass</span></td><td class="notes"></td></tr><tr><td><code>real_1_05</code></td><td>Real lab 1_05, no list<br><span class="muted">must simulate</span></td><td><span class="b pass">pass</span></td><td><span class="b pass">pass</span></td><td><span class="b pass">pass</span></td><td><span class="b pass">pass</span></td><td class="notes"></td></tr>
+    <tr class="tot"><td></td><td>Total</td><td><b>5/18</b></td><td><b>14/18</b></td><td><b>16/18</b></td><td><b>16/18</b></td><td></td></tr>
+  </table></div>
+  <p class="muted">The totals are counts, not a weighted score. The cases are not equally important, and two of them (<code>hash_comment</code> and <code>slash_comment</code>) test the same property, which counts Claude's lack of comment support twice.</p>
+  <h3>Codex's own suite</h3>
+  <p><code>scripts/tests/test_icarus_file_list.py</code> from Codex's branch, unchanged except for the path of the script under test. It encodes Codex's design (the list replaces everything), so the first three tests partly measure agreement with that design. The baseline passes the third and last tests only because it ignores the list.</p>
+  <div class="table-wrap"><table class="res">
+    <tr><th>Test</th><th>What it checks</th><th>Baseline</th><th>Claude</th><th>Codex</th><th>Grok</th></tr>
+    <tr><td><code>test_list_replaces_all_globs_and_preserves_package_order</code></td><td>The list replaces every glob, labs/common and peripherals included; package order kept</td><td><span class="b fail">fail</span></td><td><span class="b fail">fail</span></td><td><span class="b pass">pass</span></td><td><span class="b fail">fail</span></td></tr><tr><td><code>test_native_format_comments_crlf_nested_lists_and_spaces</code></td><td>Icarus command-file syntax: comments, CRLF, +incdir+, +define+, nested -f, spaces</td><td><span class="b fail">fail</span></td><td><span class="b fail">fail</span></td><td><span class="b pass">pass</span></td><td><span class="b fail">fail</span></td></tr><tr><td><code>test_default_includes_and_explicit_shared_and_absolute_sources</code></td><td>Include paths kept; shared sources listed explicitly; one absolute path</td><td><span class="b pass">pass</span></td><td><span class="b fail">fail</span></td><td><span class="b pass">pass</span></td><td><span class="b fail">fail</span></td></tr><tr><td><code>test_no_list_keeps_all_legacy_source_locations</code></td><td>No list: the old globs, lab .sv and .v, labs/common, peripherals</td><td><span class="b pass">pass</span></td><td><span class="b pass">pass</span></td><td><span class="b pass">pass</span></td><td><span class="b pass">pass</span></td></tr><tr><td><code>test_no_list_allows_empty_globs</code></td><td>No list, a lab with only tb.sv</td><td><span class="b pass">pass</span></td><td><span class="b pass">pass</span></td><td><span class="b pass">pass</span></td><td><span class="b pass">pass</span></td></tr><tr><td><code>test_invalid_lists_fail_without_discovery_or_stale_simulation</code></td><td>Broken lists fail, and an old a.out is never run</td><td><span class="b pass">pass</span></td><td><span class="b pass">pass</span></td><td><span class="b pass">pass</span></td><td><span class="b pass">pass</span></td></tr>
+    <tr class="tot"><td></td><td>Total</td><td><b>4/6</b></td><td><b>3/6</b></td><td><b>6/6</b></td><td><b>3/6</b></td></tr>
+  </table></div>
+  <h3>Other checks</h3>
+  <ul>
+    <li><code>bash -n</code>: all three parse. ShellCheck is not installed on this machine.</li>
+    <li>Bash 3.2 itself was not available, so the macOS behaviour is reasoned, not run.</li>
+    <li>The APS lab (<code>labs/5_cpu/5_5_aps</code>) has a 39-entry <code>sv_file_list.f</code> without <code>tb.sv</code> or <code>lab_top.sv</code>. Its Icarus simulation fails with all four scripts: the baseline because it doesn't compile the lab's subfolders, the three new ones because Icarus can't parse <code>pkg/jtag_pkg.sv:108</code>. So none of the three caused a regression there.</li>
+  </ul>
+</section>
+
+<section>
+  <h2>7. Timeline</h2>
+  <table class="files">
+    <tr><th>Time (27 Nov)</th><th>Event</th></tr>
+    <tr><td>about 14:40</td><td>Claude's version written in Yuri's <code>~/projects</code> clone, tested with the real <code>02_simulate_rtl.bash</code></td></tr>
+    <tr><td>14:58:50</td><td>Codex creates <code>sv_file_list_icarus_codex</code></td></tr>
+    <tr><td>15:01:39</td><td>Grok clones the repository</td></tr>
+    <tr><td>15:05:31</td><td>Baseline restored in <code>~/projects</code>; Claude's change moved to its own branch</td></tr>
+    <tr><td>15:07:30 / 15:10:42</td><td>Codex and Grok rebase onto <code>42d96ecb</code></td></tr>
+    <tr><td>15:20:17 / 15:20:35 / 15:20:52</td><td>Claude, Codex and Grok commit</td></tr>
+  </table>
+</section>
+
+<section>
+  <h2>8. Conclusion</h2>
+  <ul>
+    <li><b>Best engineering practice: Codex.</b> It is the only one that documented the feature and shipped a regression test, and it chose the tool's native format instead of writing a parser.</li>
+    <li><b>Best fit with the repository as it is: Claude, then Grok.</b> <code>sv_file_list.f</code> is shared with the Vivado flow, and these two keep the same meaning (lab files only, shared folders always added, one path per line). Claude's version follows AGENTS.md fully; Grok's misses the expansion comments and adds Icarus-only leniency.</li>
+    <li><b>A combination would be stronger than any single branch:</b> Claude's semantics, Grok's clearer names, and Codex's README section and test harness, with the tests changed to the shared-folders meaning. Or, if Codex's native format is wanted, the Vivado reader should first be changed to accept the same syntax and meaning.</li>
+  </ul>
+  <p class="muted">All test scripts are in Claude's session scratch folder; the matrix can be re-run against any of the four files.</p>
+</section>
+
+<section class="appendix">
+  <h2>Appendix A. The prompt, verbatim</h2>
+  <pre class="prompt">Read the following files:
+
+~/projects/basics-graphics-music/scripts/steps/00_setup_icarus.source_bash - the baseline
+~/claude/basics-graphics-music/scripts/steps/00_setup_icarus.source_bash
+~/codex/basics-graphics-music/scripts/steps/00_setup_icarus.source_bash
+~/grok/basics-graphics-music/scripts/steps/00_setup_icarus.source_bash
+
+Check the differences against baseline. Write an HTML report with the name   comparing_bash_coding_skills_by_three_llms_by_{model name}.html and put it into
+your branch in basics-graphics-music/misc/ai_sessions/20261127_icarus_verilog_script_update
+
+Compare all three competing LLM enginers in their coding approaches. List all pros and cons.
+Put your model name at the beginning of the report. Add this prompt in the appendix.
+</pre>
+</section>
+
+</main>
+</body>
+</html>
