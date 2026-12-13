@@ -14,6 +14,12 @@
 
 // `define MIRROR_LCD
 
+// Uncomment to reduce the volume when the sound DAC module has a headphone
+// amplifier, for example WeAct PCM5100A. Each step is 6 dB, 4 is the safe start.
+// See ../tang_nano_9k_lcd_480_272_tm1638/README.md
+
+// `define SOUND_ATTENUATION_SHIFT 4
+
 //----------------------------------------------------------------------------
 
 module board_specific_top
@@ -161,6 +167,12 @@ module board_specific_top
 
     wire  [             23:0] mic;
     wire  [             15:0] sound;
+
+    `ifdef SOUND_ATTENUATION_SHIFT
+    wire  [             15:0] sound_to_dac = $signed (sound) >>> `SOUND_ATTENUATION_SHIFT;
+    `else
+    wire  [             15:0] sound_to_dac = sound;
+    `endif
 
     //------------------------------------------------------------------------
 
@@ -437,7 +449,7 @@ module board_specific_top
         (
             .clk      (    clk               ),
             .reset    (    rst               ),
-            .data_in  (    sound             ),
+            .data_in  (    sound_to_dac      ),
             .mclk     ( /* SMALL_LCD_DATA */ ),  // SCK should be connected to 0 in PCM 5102
             .bclk     (    SMALL_LCD_CLK     ),  // BCK
             .sdata    (    SMALL_LCD_CS      ),  // DIN
@@ -457,13 +469,13 @@ module board_specific_top
         )
         inst_audio_out_alt
         (
-            .clk      ( clk      ),
-            .reset    ( rst      ),
-            .data_in  ( sound    ),
-            .mclk     (          ),  // SCK should be connected to 0 in PCM 5102
-            .bclk     ( GPIO [3] ),  // BCK
-            .sdata    ( GPIO [4] ),  // DIN
-            .lrclk    ( GPIO [5] )   // LCK
+            .clk      ( clk          ),
+            .reset    ( rst          ),
+            .data_in  ( sound_to_dac ),
+            .mclk     (              ),  // SCK should be connected to 0 in PCM 5102
+            .bclk     ( GPIO [3]     ),  // BCK
+            .sdata    ( GPIO [4]     ),  // DIN
+            .lrclk    ( GPIO [5]     )   // LCK
         );
 
     `endif

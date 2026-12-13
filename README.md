@@ -169,6 +169,7 @@ Not all boards include everything on the same board. To compensate for this we u
 * All variants: [INMP441](https://aliexpress.com/item/32965793029.html?sku_id=12000046411935883), [MSM261S4030H0](https://aliexpress.com/item/1005004732421731.html) [I2S](https://en.wikipedia.org/wiki/I%C2%B2S) microphone
 * Almost all variants: [PCM5102A](https://aliexpress.com/item/1005008807353970.html), [PCM5100A](https://aliexpress.com/item/1005009581227956.html), [MAX98357](https://aliexpress.com/item/1005009765862559.html), [UDA1334A](https://aliexpress.com/item/1005008835338473.html) [I2S](https://en.wikipedia.org/wiki/I%C2%B2S) stereo audio DAC.
   Some boards do not require an external DAC as they have an on-board DAC (Tang Nano 20K)
+  PCM5102A modules have only a line output and are too quiet for headphones or a bare speaker. The WeAct PCM5100A module has a headphone amplifier and MAX98357 has a speaker amplifier. See [how to connect them to Tang Nano 9K](./boards/tang_nano_9k_lcd_480_272_tm1638/README.md).
 * `tm1638` or `no_tm1638`: with and without [TM1638](https://www.aliexpress.us/item/3256802635508991.html): 8-digit 7-segment display with 8 buttons (enabled in `tm1638` variants)
 * `hdmi`: HDMI on-board output
 * `lcd_480_272`: [40-pin 480x272 LCD display](https://www.adafruit.com/product/1591)

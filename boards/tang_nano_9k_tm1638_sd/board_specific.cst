@@ -22,8 +22,8 @@ IO_LOC "LED[5]"             16;
 
 #  IO_LOC "LARGE_LCD_DE"     33;  # HS: pcm5102: i2s_audio_out: mclk
 #  IO_LOC "LARGE_LCD_VS"     34;  # CK: pcm5102: i2s_audio_out: bclk
-#  IO_LOC "LARGE_LCD_HS"     40;  # B7: pcm5102: i2s_audio_out: sdata
-#  IO_LOC "LARGE_LCD_CK"     35;  # B6: pcm5102: i2s_audio_out: lrclk
+#  IO_LOC "LARGE_LCD_HS"     40;  # B7: pcm5102: i2s_audio_out: lrclk
+#  IO_LOC "LARGE_LCD_CK"     35;  # B6: pcm5102: i2s_audio_out: sdata
 # IO_LOC "LARGE_LCD_INIT"   63;
 # IO_LOC "LARGE_LCD_BL"     86;
 
