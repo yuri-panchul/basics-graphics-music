@@ -67,11 +67,11 @@ IO_LOC "GPIO[5]"            30;  # sound DAC: lck/ws i2s_audio_out: lrclk
 # They were used for the I2S audio output
 # before it moved to GPIO[3], GPIO[4] and GPIO[5].
 
-IO_LOC "SMALL_LCD_DATA"     77;  # user gpio[0]
-IO_LOC "SMALL_LCD_CLK"      76;  # user gpio[1]
+IO_LOC "SMALL_LCD_DATA"     77;  # user gpio[0]; with USE_OLD_I2S_PINS: sck, constant 0
+IO_LOC "SMALL_LCD_CLK"      76;  # user gpio[1]; with USE_OLD_I2S_PINS: bck, i2s_audio_out: bclk
 IO_LOC "SMALL_LCD_RESETN"   47;
-IO_LOC "SMALL_LCD_CS"       48;  # user gpio[2]
-IO_LOC "SMALL_LCD_RS"       49;  # user gpio[3]
+IO_LOC "SMALL_LCD_CS"       48;  # user gpio[2]; with USE_OLD_I2S_PINS: din, i2s_audio_out: sdata
+IO_LOC "SMALL_LCD_RS"       49;  # user gpio[3]; with USE_OLD_I2S_PINS: lck, i2s_audio_out: lrclk
 
 # TMDS pins conflict with LARGE_LCD pins
 
