@@ -1,0 +1,7 @@
+variable_add tb.clk
+variable_add tb.rst
+variable_add tb.RAMAddr
+variable_add tb.rRAMData
+variable_add tb.wRAMData
+variable_add tb.we
+
