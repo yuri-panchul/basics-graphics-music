@@ -1,24 +1,3 @@
-/*
-This is a draft of the RISC‑V pipeline core.
-Four stages have been implemented:
-    - fetch,
-    - decode,
-    - execute,
-    - write_back.
-The memory stage has not been implemented.
-
-
-
-Это черновик конвейерного ядра RISK-V.
-в текущей версии реализованы:
-   - 4 стадии fetch, decode, run, back write.
-   - частично команды регистр-регистр, регистр - константа, 1 команда перехода - beq.
-   - простейший 1 битный предсказатель перехода
-   - не реализованы команды работы с памятью, по этому нет стадии memory
-   - не реализованы команды jal,jalr, auipc, ecall,ebreake
-текущей реализации достаточно для выполнения тестовой программы по вычислению чисел Фибоначи
-*/
-
 `define OP_R   7'b0110011
 `define OP_I1  7'b0010011
 `define OP_I2  7'b0000011
@@ -35,7 +14,6 @@ The memory stage has not been implemented.
 `define F3_AND 3'b111
 `define F3_BEQ 3'b000
 `define F3_BNE 3'b001
-
 
 `define F7_ADD 7'b0000000
 `define F7_SUB 7'b0000010
@@ -125,6 +103,7 @@ module flat_riscv
         begin
             stall_d  <= stall_f & ~prediction_error ;
             stall_e  <= stall_d & ~prediction_error;
+      //      stall_wb <= stall_e;
         end
 
 //------------------- RF -----------------------------------
@@ -151,9 +130,15 @@ module flat_riscv
     always_ff @(posedge clk)begin
         if(~reset ) begin
             opcode_d <= stall_f ? '1 : opcode_f;
-            rs1_d    <= stall_f ? '0 : rs1_f;
-            rs2_d    <= stall_f ? '0 : rs2_f;
-            rd_d     <= stall_f ? '0 : rd_f;
+            //rs1_d    <= stall_f ? '0 : rs1_f;
+            //rs2_d    <= stall_f ? '0 : rs2_f;
+            //rd_d     <= stall_f ? '0 : rd_f;
+
+//            opcode_d <= opcode_f;
+            rs1_d    <= rs1_f;
+            rs2_d    <= rs2_f;
+            rd_d     <= rd_f;
+
             fun3_d   <= fun3_f;
             fun7_d   <= fun7_f;
             immI_d   <= immI_f;
@@ -200,7 +185,7 @@ module flat_riscv
 
 //----- choose the action ----------------------------------
     always_comb begin
-        new_ALU_code = '1; //`ALU_ADD;
+        new_ALU_code =  `ALU_ADD;
         if (( opcode_d == `OP_U ) | ( opcode_d == `OP_U1 )) new_ALU_code = `ALU_ADD;
         if (  opcode_d == `OP_R )
             case ({fun7_d,fun3_d})
@@ -260,7 +245,7 @@ module flat_riscv
 
 //------------- Write back ---------------------
     always_ff @(posedge clk) begin
-         we_rf <= we_rf_e;
+        we_rf <= we_rf_e & ~stall_e;
         a3_rf <= rd_e;
         ALU_Result <= ALU_Result_e;
     end
