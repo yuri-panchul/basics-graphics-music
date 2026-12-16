@@ -52,6 +52,8 @@ module lab_top
 
     input                        uart_rx,
     output                       uart_tx,
+    input                        ser_rxd,
+    output                       ser_txd,
 
     // General-purpose Input/Output
 
@@ -61,7 +63,8 @@ module lab_top
     //------------------------------------------------------------------------
     // Unused pins
 
-    // assign led        = '0;
+    // assign led[w_led   - 1:1]        = '0;
+    // assign led[0]        = 1'b1;
     // assign abcdefgh   = '0;
     // assign digit      = '0;
        assign red        = '0;
@@ -74,7 +77,7 @@ module lab_top
     // Board-specific key and switch assignments
 
     wire slow_clk_mode;
-    wire slow_addr_data_sel;
+    wire slow_data_sel;
     wire external_interrupt_raw;
     wire local_interrupt_0_raw;
     wire local_interrupt_1_raw;
@@ -85,7 +88,7 @@ module lab_top
         begin : keys_at_least_7
 
             assign slow_clk_mode          = key [w_key - 1];
-            assign slow_addr_data_sel     = key [w_key - 2];
+            assign slow_data_sel     = key [w_key - 2];
             assign external_interrupt_raw = key [w_key - 3];
             assign local_interrupt_0_raw  = key [w_key - 4];
             assign local_interrupt_1_raw  = key [w_key - 5];
@@ -98,7 +101,7 @@ module lab_top
             // Covers Terasic DE10-Lite (2 keys, 10 switches)
 
             assign slow_clk_mode          = sw  [w_sw  - 1];
-            assign slow_addr_data_sel     = sw  [w_sw  - 2];
+            assign slow_data_sel     = sw  [w_sw  - 2];
             assign external_interrupt_raw = sw  [w_sw  - 3];
             assign local_interrupt_0_raw  = sw  [w_sw  - 4];
             assign local_interrupt_1_raw  = sw  [w_sw  - 5];
@@ -109,7 +112,7 @@ module lab_top
             // (4 keys are combined with 4 switches)
 
             assign slow_clk_mode          = key [w_key - 1];
-            assign slow_addr_data_sel     = 1'b0;
+            assign slow_data_sel     = 1'b0;
             assign external_interrupt_raw = key [w_key - 2];
             assign local_interrupt_0_raw  = 1'b0;
             assign local_interrupt_1_raw  = 1'b0;
@@ -118,7 +121,7 @@ module lab_top
         begin : few_keys_and_sw_available
 
             assign slow_clk_mode          = 1'b0;
-            assign slow_addr_data_sel     = 1'b0;
+            assign slow_data_sel     = 1'b0;
             assign external_interrupt_raw = 1'b0;
             assign local_interrupt_0_raw  = 1'b0;
             assign local_interrupt_1_raw  = 1'b0;
@@ -128,6 +131,8 @@ module lab_top
 
     //------------------------------------------------------------------------
     // MCU clock
+
+
 
     wire muxed_clk_raw = slow_clk_mode ? slow_clk : clk;
     wire muxed_clk;
@@ -140,10 +145,8 @@ module lab_top
 
          `ifdef ALTERA_RESERVED_QIS
              global i_global (.in (muxed_clk_raw), .out (muxed_clk));
-         `elsif XILINX_VIVADO
-             BUFG   i_bufg   (.I  (muxed_clk_raw), .O   (muxed_clk));
          `else
-             assign muxed_clk = muxed_clk_raw;
+             BUFG   i_bufg   (.I  (muxed_clk_raw), .O   (muxed_clk));
          `endif
     `endif
 
@@ -155,7 +158,6 @@ module lab_top
     wire [15:0] li_req;
 
     wire        resetb   = ~ rst;  // master reset
-    wire        ser_rxd  = 1'b0;   // receive data input
 
     wire [15:0] port4_in = 16' ( key );
     wire [15:0] port5_in = 16' ( sw  );
@@ -165,7 +167,6 @@ module lab_top
 
     wire         debug_mode;  // in debug mode
     wire         ser_clk;     // serial clk output (cks mode)
-    wire         ser_txd;     // transmit data output
     wire         wfi_state;   // waiting for interrupt
     wire  [15:0] port0_reg;   // port 0
     wire  [15:0] port1_reg;   // port 1
@@ -232,10 +233,10 @@ module lab_top
     logic [w_display_number - 1:0] display_number;
 
     always_comb
-        if (slow_addr_data_sel)
-            display_number = w_display_number' (mem_addr);
-        else
+        if (slow_data_sel)
             display_number = w_display_number' (mem_rdata);
+        else
+            display_number = w_display_number' (mem_addr);
 
     seven_segment_display # (w_digit) i_7segment
     (
@@ -387,7 +388,7 @@ module lab_top
     //------------------------------------------------------------------------
 
     assign nmi_req = 1'b0;
-    assign ei_req  = external_interrupt_extended;
+   // assign ei_req  = external_interrupt_extended;
 
     assign li_req  =
     {

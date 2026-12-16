@@ -19,6 +19,8 @@
 
 // `define CLOCK_ROUTING_FOR_SLOW_CLOCK
 
+   `define YRV_UART
+
 `endif  // `ifndef LAB_SPECIFIC_BOARD_CONFIG_SVH
 
 // This is the default file included

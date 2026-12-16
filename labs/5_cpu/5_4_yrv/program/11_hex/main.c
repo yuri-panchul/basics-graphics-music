@@ -1,3 +1,4 @@
+#include <stdbool.h>
 #include "memory_mapped_registers.h"
 #include "bgm_rr_threads.h"
 #include "seg7.h"

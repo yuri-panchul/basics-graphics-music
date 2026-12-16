@@ -142,6 +142,9 @@ module board_specific_top
 
         .uart_rx       (    GPIO_1[34]        ),
         .uart_tx       (    GPIO_1[35]        ),
+        
+        .ser_rxd       (    GPIO_0[34]        ),
+        .ser_txd       (    GPIO_0[35]        ),
 
         .gpio          (   { GPIO_0, GPIO_1 } )
     );
