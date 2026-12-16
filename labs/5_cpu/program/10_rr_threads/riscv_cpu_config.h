@@ -3,6 +3,7 @@
 
 #define RISCV_CORE_APS       1
 #define RISCV_CORE_YRV       2
+#define RISCV_CORE_yrv       2
 #define RISCV_CORE_PICORV32  3
 
 #ifndef RISCV_CORE

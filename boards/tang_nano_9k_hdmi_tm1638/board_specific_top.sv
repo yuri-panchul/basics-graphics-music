@@ -291,8 +291,15 @@ module board_specific_top
         .uart_tx       ( UART_TX       ),
 
         .mic           ( mic           ),
-        .sound         ( sound         ),
-        .gpio          ( GPIO          )
+        .sound         ( sound         )
+     `ifdef YRV_UART
+         ,
+         .ser_rxd       ( GPIO[3]       ),
+         .ser_txd       ( GPIO[4]       )
+     `else 
+       , 
+       .gpio          ( GPIO          )
+     `endif
     );
 
     //------------------------------------------------------------------------
