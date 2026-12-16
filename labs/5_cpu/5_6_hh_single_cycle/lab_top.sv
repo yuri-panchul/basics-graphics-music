@@ -1,4 +1,5 @@
 `include "config.svh"
+`include "prog_config.svh"
 
 module lab_top
 # (
@@ -59,7 +60,7 @@ module lab_top
 
     //------------------------------------------------------------------------
 
-       assign led        = '0;
+    // assign led        = '0;
     // assign abcdefgh   = '0;
     // assign digit      = '0;
        assign red        = '0;
@@ -70,35 +71,42 @@ module lab_top
 
     //------------------------------------------------------------------------
 
-    wire [ 4:0] regAddr;  // debug access reg address
-    wire [31:0] regData;  // debug access reg data
-    wire [31:0] imAddr;   // instruction memory address
-    wire [31:0] imData;   // instruction memory data
+    wire [31:0] imAddr;     // instruction memory address
+    wire [31:0] ALUResult;  //
+    wire [31:0] wRAMData;   // data for writing to RAM
+    wire        we;         // enable write to data memory
+    wire [31:0] PC;         //
 
-    sr_cpu cpu
+    system cpu_single
     (
-        .clk     ( slow_clk ),
-        .rst     ( rst      ),
-        .regAddr ( regAddr  ),
-        .regData ( regData  ),
-        .imAddr  ( imAddr   ),
-        .imData  ( imData   )
+        .clk        ( slow_clk  ),
+        .reset      ( rst       ),
+        .imAddr     ( imAddr    ),
+        .imData     (           ),
+        .ALUResult  ( ALUResult ),
+        .wRAMData   ( wRAMData  ),
+        .we         ( we        )
     );
 
-    instruction_rom # (.SIZE (64)) rom
-    (
-        .a       ( imAddr   ),
-        .rd      ( imData   )
-    );
+    `ifdef USE_RISCVTEST_HEX
+        assign led [0]            = we;
+        assign led [w_led - 1:1]  = '0;
+    `else
+        assign led                = '0;
+    `endif
 
     //------------------------------------------------------------------------
 
-    assign regAddr = 5'd10;  // a0
-
     localparam w_number = w_digit * 4;
 
-    wire [w_number - 1:0] number
-        = w_number' ( key [0] ? regData : imAddr );
+    wire [w_number - 1:0] number;
+
+    `ifdef USE_RISCVTEST_HEX
+       assign number = w_number' ( key [0] ? wRAMData : imAddr );
+    `else
+       assign number = w_number' ( key [0] ? ALUResult : imAddr );
+    `endif
+
 
     seven_segment_display
     # (
