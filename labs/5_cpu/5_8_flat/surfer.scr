@@ -1,0 +1,13 @@
+variable_add tb.clk
+variable_add tb.rst
+
+variable_add tb.cpu.pc
+variable_add tb.imData
+
+variable_add tb.ALUResult
+variable_add tb.cpu.TEST5
+variable_add tb.cpu.TEST6
+variable_add tb.cpu.TEST7
+variable_add tb.cpu.TEST10
+variable_add tb.cpu.TEST28
+variable_add tb.cpu.TEST29
