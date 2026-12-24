@@ -1,0 +1,27 @@
+{
+  "recorded_at": "2026-12-13T21:26:04.262448-08:00",
+  "outside_codex_sandbox": true,
+  "settings_changed": false,
+  "claude_repository_head": "80bced8ef28e4d74f68011152914dddbe9162a05",
+  "claude_source": "/home/verilog/claude/basics-graphics-music/scripts/steps/00_setup_libre_lane.source_bash",
+  "claude_source_sha256": "f497ac3e636cb90e18d2600a5d54cf0814769bf18b5ef2ca62c5dc7a20c4bf50",
+  "harness": "set -Eeuo pipefail\npackage_dir=/home/verilog/claude/basics-graphics-music\nlab_name=1_01_and_or_not_xor_de_morgan\nscript=07_synthesize_for_asic.bash\nLIBRELANE_APPIMAGE=/home/verilog/librelane-devshell-x86_64.AppImage\nunset LIBRELANE_PATH\nis_command_available () { command -v \"$1\" > /dev/null 2>&1; }\ninfo () { printf '%s\\n' \"$*\" >&2; }\nerror () { info \"$*\"; exit 1; }\nsource \"$package_dir/scripts/steps/00_setup_libre_lane.source_bash\"\nprintf 'Host bubblewrap permissions: '\nstat -Lc '%A %a %U:%G %n' /usr/bin/bwrap\nfor name in unprivileged_userns_clone userns_restrict\ndo\n    printf 'kernel.%s=' \"$name\"\n    cat \"/proc/sys/kernel/$name\"\ndone\nlibrelane_setup\nprintf 'Selected runner: %s\\n' \"$librelane_runner\"\nrun_librelane --version\n",
+  "command": [
+    "bash",
+    "/tmp/.private/verilog/librelane-bwrap-check-7l0ix_2_/00_setup.source_bash"
+  ],
+  "observed_exit_code": 0,
+  "observed_host_bwrap": {
+    "path": "/usr/bin/bwrap",
+    "mode": "4511",
+    "owner": "root:root"
+  },
+  "observed_sysctls": {
+    "kernel.unprivileged_userns_clone": "0",
+    "kernel.userns_restrict": "1"
+  },
+  "observed_runner": "bwrap",
+  "observed_version": "LibreLane v3.0.17",
+  "additional_output": "/home/verilog/.grok/completions/bash/grok.bash: line 11510: complete: command not found",
+  "scope": "Actual Claude setup and version command only. No synthesis or viewer execution, and no fallback port to Codex."
+}

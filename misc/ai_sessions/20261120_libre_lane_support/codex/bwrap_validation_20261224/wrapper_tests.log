@@ -1,0 +1,30 @@
+test_appimage_synthesis_preserves_arguments_and_working_directory (__main__.LibreLaneLaunchers) ... ok
+test_basic_staged_sources_elaborate_with_real_icarus (__main__.LibreLaneLaunchers) ... ok
+test_bwrap_failure_is_not_retried_and_preserves_status (__main__.LibreLaneLaunchers) ... ok
+test_bwrap_keeps_callers_traps (__main__.LibreLaneLaunchers) ... ok
+test_bwrap_signals_stop_child_and_mount (__main__.LibreLaneLaunchers) ... ok
+test_bwrap_synthesis_preserves_arguments_and_cleans_both_mounts (__main__.LibreLaneLaunchers) ... ok
+test_bwrap_viewers_use_requested_run (__main__.LibreLaneLaunchers) ... ok
+test_explicit_appimage_precedes_native_and_legacy_override (__main__.LibreLaneLaunchers) ... ok
+test_failed_bwrap_probe_reports_both_errors_before_staging (__main__.LibreLaneLaunchers) ... ok
+test_failed_mount_is_reported_before_staging (__main__.LibreLaneLaunchers) ... ok
+test_invalid_appimage_fails_without_fallback_or_staging (__main__.LibreLaneLaunchers) ... ok
+test_invalid_entrypoint_cleans_mount (__main__.LibreLaneLaunchers) ... ok
+test_invalid_legacy_path_is_rejected (__main__.LibreLaneLaunchers) ... ok
+test_legacy_directory_override_precedes_path (__main__.LibreLaneLaunchers) ... ok
+test_mount_timeout_cleans_background_process (__main__.LibreLaneLaunchers) ... ok
+test_native_shell_is_reused (__main__.LibreLaneLaunchers) ... ok
+test_non_executable_appimage_is_rejected (__main__.LibreLaneLaunchers) ... ok
+test_staging_failure_prevents_tool_launch (__main__.LibreLaneLaunchers) ... ok
+test_staging_handles_unusual_filenames_and_lab_config (__main__.LibreLaneLaunchers) ... ok
+test_synthesis_failure_propagates_without_success_banner (__main__.LibreLaneLaunchers) ... ok
+test_unavailable_bwrap_reports_direct_failure (__main__.LibreLaneLaunchers) ... ok
+test_viewer_failures_propagate (__main__.LibreLaneLaunchers) ... ok
+test_viewers_default_to_last_run (__main__.LibreLaneLaunchers) ... ok
+test_viewers_explain_missing_configuration (__main__.LibreLaneLaunchers) ... ok
+test_viewers_forward_explicit_run_and_state (__main__.LibreLaneLaunchers) ... ok
+
+----------------------------------------------------------------------
+Ran 25 tests in 24.360s
+
+OK

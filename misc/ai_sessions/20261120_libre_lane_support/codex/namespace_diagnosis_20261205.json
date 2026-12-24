@@ -1,0 +1,69 @@
+{
+  "captured_at": "2026-12-05T14:04:32.636553-08:00",
+  "uid": 501,
+  "outside_codex_sandbox": true,
+  "settings_changed": false,
+  "os_release": "NAME=\"Simply Linux\"\nVERSION=\"10.4 (Captain Finn)\"\nID=altlinux\nVERSION_ID=10.4\nPRETTY_NAME=\"Simply Linux 10.4 (Captain Finn)\"\nANSI_COLOR=\"1;36\"\nCPE_NAME=\"cpe:/o:alt:slinux:10.4\"\nBUILD_ID=\"Simply Linux 10.1\"\nHOME_URL=\"https://www.basealt.ru/simplylinux\"\nBUG_REPORT_URL=\"https://bugs.altlinux.org/\"\n",
+  "sysctls": {
+    "kernel.unprivileged_userns_clone": "0",
+    "kernel.userns_restrict": "1",
+    "user.max_user_namespaces": "46961",
+    "kernel.apparmor_restrict_unprivileged_userns": null
+  },
+  "process_flags": [
+    "CapEff:\t0000000000000000",
+    "NoNewPrivs:\t0",
+    "Seccomp:\t0"
+  ],
+  "dev_fuse_exists": true,
+  "checks": [
+    {
+      "argv": [
+        "uname",
+        "-r"
+      ],
+      "exit_code": 0,
+      "stdout": "6.1.182-un-def-alt1\n",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "id"
+      ],
+      "exit_code": 0,
+      "stdout": "uid=501(verilog) gid=501(verilog) groups=501(verilog),10(wheel),14(uucp),19(proc),22(cdrom),71(floppy),80(cdwriter),81(audio),83(radio),449(docker),451(sambashare),473(camera),475(vboxusers),477(fuse),480(video),482(dialout),498(xgrp),499(scanner)\n",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "getent",
+        "group",
+        "userns"
+      ],
+      "exit_code": 2,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "unshare",
+        "--user",
+        "--map-root-user",
+        "true"
+      ],
+      "exit_code": 1,
+      "stdout": "",
+      "stderr": "unshare: unshare failed: Operation not permitted\n"
+    },
+    {
+      "argv": [
+        "/home/verilog/librelane-devshell-x86_64.AppImage",
+        "librelane",
+        "--version"
+      ],
+      "exit_code": 127,
+      "stdout": "",
+      "stderr": "/home/verilog/librelane-devshell-x86_64.AppImage: cannot unshare: Operation not permitted\n"
+    }
+  ]
+}

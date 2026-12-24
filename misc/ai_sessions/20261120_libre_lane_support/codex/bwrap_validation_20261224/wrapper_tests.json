@@ -1,0 +1,12 @@
+{
+  "command": [
+    "python3",
+    "-B",
+    "scripts/tests/test_librelane.py"
+  ],
+  "cwd": "/home/verilog/codex/libre_lane/basics-graphics-music",
+  "exit_code": 0,
+  "passed": 25,
+  "elapsed_seconds": 24.431,
+  "test_sha256": "37d4aad81de032b69c764a4526583e383f59e16461b5180ea2988b5e0ad65774"
+}

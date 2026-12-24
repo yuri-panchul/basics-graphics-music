@@ -1,0 +1,9 @@
+{
+  "namespace_settings": {
+    "unprivileged_userns_clone": "0",
+    "userns_restrict": "1"
+  },
+  "matching_processes": [],
+  "appimage_mounts": [],
+  "settings_changed": false
+}

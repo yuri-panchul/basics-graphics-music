@@ -54,8 +54,7 @@ librelane_setup ()
         fi
 
         appimage=$(readlink -f "$appimage")
-        librelane_command=("$appimage" librelane)
-        info "Using LibreLane AppImage: $appimage"
+        librelane_setup_appimage "$appimage" || return $?
         return
     fi
 
@@ -92,8 +91,7 @@ librelane_setup ()
         if [ -f "$candidate" ] && [ -x "$candidate" ]
         then
             appimage=$(readlink -f "$candidate")
-            librelane_command=("$appimage" librelane)
-            info "Using LibreLane AppImage: $appimage"
+            librelane_setup_appimage "$appimage" || return $?
             return
         fi
     done
@@ -107,6 +105,156 @@ librelane_setup ()
 
     return 1
 }
+
+#-----------------------------------------------------------------------------
+
+librelane_setup_appimage ()
+{
+    local appimage=$1 direct_output fallback_output
+
+    # Probe the environment, not the design. A failed synthesis must never
+    # cause an automatic second run through another runtime.
+
+    if direct_output=$("$appimage" true 2>&1)
+    then
+        librelane_command=("$appimage" librelane)
+        info "Using LibreLane AppImage: $appimage"
+        return
+    fi
+
+    if is_command_available bwrap
+    then
+        if fallback_output=$(librelane_run_with_bwrap "$appimage" true 2>&1)
+        then
+            librelane_command=(librelane_run_with_bwrap "$appimage" librelane)
+            info "Using LibreLane AppImage through bwrap: $appimage"
+            return
+        fi
+    else
+        fallback_output='bwrap is not installed or is not on PATH.'
+    fi
+
+    info "error: Cannot start the LibreLane AppImage directly or through bwrap." \
+         "Check FUSE and the host's bwrap/namespace permissions." \
+         "See scripts/README_librelane.md."
+
+    printf 'Direct AppImage startup:\n%s\nbwrap fallback:\n%s\n' \
+        "$direct_output" "$fallback_output" >&2
+
+    return 1
+}
+
+#-----------------------------------------------------------------------------
+
+# A subshell keeps the mount lifetime and cleanup traps local to this call.
+
+librelane_run_with_bwrap ()
+(
+    local appimage=$1 mount_log mount_pid= runner_pid=
+    local mount_dir= entrypoint dir i status=0
+    local -a binds=()
+    shift
+
+    mount_log=$(mktemp) || return 1
+
+    librelane_cleanup_mount ()
+    {
+        # Stop the tool before unmounting its executables. bwrap's private
+        # PID namespace also terminates processes started by the tool.
+
+        if [ -n "$runner_pid" ]
+        then
+            kill "$runner_pid" 2>/dev/null || true
+            wait "$runner_pid" 2>/dev/null || true
+        fi
+
+        if [ -n "$mount_pid" ]
+        then
+            kill "$mount_pid" 2>/dev/null || true
+            wait "$mount_pid" 2>/dev/null || true
+        fi
+
+        rm -f -- "$mount_log"
+    }
+
+    trap librelane_cleanup_mount EXIT
+    trap 'exit 130' INT
+    trap 'exit 143' TERM
+    trap 'exit 129' HUP
+
+    # The AppImage runtime prints its FUSE mountpoint and waits for a signal.
+    "$appimage" --appimage-mount > "$mount_log" 2>&1 &
+    mount_pid=$!
+
+    for i in {1..100}
+    do
+        IFS= read -r mount_dir < "$mount_log" || true
+
+        if [ -n "$mount_dir" ] && [ -d "$mount_dir/nix" ] &&
+           [ -L "$mount_dir/entrypoint" ]
+        then
+            break
+        fi
+
+        if ! kill -0 "$mount_pid" 2>/dev/null
+        then
+            break
+        fi
+
+        sleep 0.1
+    done
+
+    if [ -z "$mount_dir" ] || [ ! -d "$mount_dir/nix" ] ||
+       [ ! -L "$mount_dir/entrypoint" ] || ! kill -0 "$mount_pid" 2>/dev/null
+    then
+        info 'error: Cannot mount the LibreLane AppImage for bwrap.'
+        cat "$mount_log" >&2
+        return 1
+    fi
+
+    entrypoint=$(readlink "$mount_dir/entrypoint") || return 1
+
+    case "$entrypoint" in
+        /nix/store/* ) ;;
+        * )
+            info "error: Unexpected LibreLane AppImage entrypoint: $entrypoint"
+            return 1
+        ;;
+    esac
+
+    # Preserve host paths (including PDK caches and display sockets) while
+    # supplying /nix from the image. This is a runtime, not file isolation.
+
+    for dir in /*
+    do
+        case "$dir" in
+            /dev | /nix | /proc ) continue ;;
+        esac
+
+        if [ -L "$dir" ]
+        then
+            binds+=(--symlink "$(readlink "$dir")" "$dir")
+        elif [ -d "$dir" ]
+        then
+            binds+=(--bind "$dir" "$dir")
+        fi
+    done
+
+    # Waiting on a background child lets Bash handle signals immediately.
+    # Explicit stdin inheritance avoids /dev/null for interactive viewers.
+
+    bwrap "${binds[@]}" \
+          --dev-bind /dev /dev \
+          --unshare-pid --proc /proc --die-with-parent \
+          --ro-bind "$mount_dir/nix" /nix \
+          --chdir "$PWD" \
+          "$entrypoint" "$@" <&0 &
+    runner_pid=$!
+    wait "$runner_pid" || status=$?
+    runner_pid=
+
+    return "$status"
+)
 
 #-----------------------------------------------------------------------------
 

@@ -1,0 +1,57 @@
+[
+  {
+    "command": [
+      "librelane",
+      "--version"
+    ],
+    "exit_code": 0,
+    "stdout": "LibreLane v3.0.17\n\nCopyright \u00a92025-2026 LibreLane Contributors\n\nAdapted from OpenLane 2.0\nCopyright \u00a92020-2025 Efabless Corporation\n\nAvailable under the Apache License, version 2. Included with the source code,\nbut you can also get a copy at https://www.apache.org/licenses/LICENSE-2.0\n\nIncluded tools and utilities may be distributed under stricter licenses.\n",
+    "stderr": "/home/verilog/.grok/completions/bash/grok.bash: line 11514: complete: command not found\n"
+  },
+  {
+    "command": [
+      "yosys",
+      "-V"
+    ],
+    "exit_code": 0,
+    "stdout": "Yosys 0.62 (git sha1 7326bb7d6641500ecb285c291a54a662cb1e76cf, clang++ 21.1.2 -fPIC -O3)\n",
+    "stderr": "/home/verilog/.grok/completions/bash/grok.bash: line 11514: complete: command not found\n"
+  },
+  {
+    "command": [
+      "openroad",
+      "-version"
+    ],
+    "exit_code": 0,
+    "stdout": "dcf36133a369abc8f3c5e5738cd4d82e4903c0e0 \n",
+    "stderr": ""
+  },
+  {
+    "command": [
+      "klayout",
+      "-v"
+    ],
+    "exit_code": 0,
+    "stdout": "KLayout 0.30.7\n",
+    "stderr": ""
+  },
+  {
+    "command": [
+      "magic",
+      "--version"
+    ],
+    "exit_code": 0,
+    "stdout": "8.3.623\n",
+    "stderr": "/home/verilog/.grok/completions/bash/grok.bash: line 11514: complete: command not found\n"
+  },
+  {
+    "command": [
+      "netgen",
+      "-batch",
+      "exit"
+    ],
+    "exit_code": 0,
+    "stdout": "Netgen 1.5.316 compiled on Tue Feb 10 11:09:08 UTC 2026\nWarning: netgen command 'format' use fully-qualified name '::netgen::format'\nWarning: netgen command 'global' use fully-qualified name '::netgen::global'\n",
+    "stderr": "/home/verilog/.grok/completions/bash/grok.bash: line 11514: complete: command not found\n"
+  }
+]

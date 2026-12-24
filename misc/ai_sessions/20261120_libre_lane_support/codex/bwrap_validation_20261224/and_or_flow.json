@@ -1,0 +1,32 @@
+{
+  "command": [
+    "./07_synthesize_for_asic.bash",
+    "--run-tag",
+    "codex-bwrap-20261224",
+    "--jobs",
+    "4",
+    "--manual-pdk",
+    "--pdk-root",
+    "/home/verilog/.ciel/ciel/sky130/versions/8afc8346a57fe1ab7934ba5a6056ea8b43078e71",
+    "--pdk",
+    "sky130A"
+  ],
+  "cwd": "/home/verilog/codex/libre_lane/basics-graphics-music/labs/1_basics/1_01_and_or_not_xor_de_morgan",
+  "started": "2026-12-24T12:31:07.049405-08:00",
+  "repository_head": "5d0c3292f6e84d09cda0a254c3d89b1b0375542f",
+  "launcher_sha256": "674506c05d233e94b13844ad0978356a542d5252ebf49fd91cfe883dfa9a15b9",
+  "settings_before": {
+    "unprivileged_userns_clone": "0",
+    "userns_restrict": "1"
+  },
+  "appimage": "/home/verilog/librelane-devshell-x86_64.AppImage",
+  "pdk_root": "/home/verilog/.ciel/ciel/sky130/versions/8afc8346a57fe1ab7934ba5a6056ea8b43078e71",
+  "bwrap": "4511 root:root /usr/bin/bwrap",
+  "exit_code": 2,
+  "elapsed_seconds": 8.43,
+  "finished": "2026-12-24T12:31:15.489520-08:00",
+  "settings_after": {
+    "unprivileged_userns_clone": "0",
+    "userns_restrict": "1"
+  }
+}

@@ -1,0 +1,46 @@
+[
+  {
+    "viewer": "openroad",
+    "command": [
+      "./08_visualize_asic_synthesis_results_1.bash",
+      "--run-tag",
+      "codex-bwrap-20261224",
+      "--with-initial-state",
+      "/home/verilog/codex/libre_lane/basics-graphics-music/librelane_designs/1_06_binary_counter/runs/codex-bwrap-20261224/77-misc-reportmanufacturability/state_out.json",
+      "--manual-pdk",
+      "--pdk-root",
+      "/home/verilog/.ciel/ciel/sky130/versions/8afc8346a57fe1ab7934ba5a6056ea8b43078e71",
+      "--pdk",
+      "sky130A"
+    ],
+    "cwd": "/home/verilog/codex/libre_lane/basics-graphics-music/labs/1_basics/1_06_binary_counter",
+    "started": "2026-12-24T15:21:17.580965-08:00",
+    "window": "0x04e00007",
+    "title": "OpenROAD - asic_top",
+    "screenshot": "/home/verilog/codex/libre_lane/research/evidence/bwrap_flow_20261224/openroad.png",
+    "exit_code": 0,
+    "finished": "2026-12-24T15:21:35.127197-08:00"
+  },
+  {
+    "viewer": "klayout",
+    "command": [
+      "./09_visualize_asic_synthesis_results_2.bash",
+      "--run-tag",
+      "codex-bwrap-20261224",
+      "--with-initial-state",
+      "/home/verilog/codex/libre_lane/basics-graphics-music/librelane_designs/1_06_binary_counter/runs/codex-bwrap-20261224/77-misc-reportmanufacturability/state_out.json",
+      "--manual-pdk",
+      "--pdk-root",
+      "/home/verilog/.ciel/ciel/sky130/versions/8afc8346a57fe1ab7934ba5a6056ea8b43078e71",
+      "--pdk",
+      "sky130A"
+    ],
+    "cwd": "/home/verilog/codex/libre_lane/basics-graphics-music/labs/1_basics/1_06_binary_counter",
+    "started": "2026-12-24T15:21:35.139334-08:00",
+    "window": "0x04e00006",
+    "title": "KLayout 0.30.7 - asic_top.gds [asic_top]",
+    "screenshot": "/home/verilog/codex/libre_lane/research/evidence/bwrap_flow_20261224/klayout.png",
+    "exit_code": 0,
+    "finished": "2026-12-24T15:21:54.634805-08:00"
+  }
+]
