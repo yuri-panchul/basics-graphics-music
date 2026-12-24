@@ -179,6 +179,26 @@ Each run of `07_synthesize_for_asic.bash` also makes a new directory
 Old runs are not deleted. Delete the `runs` directories you no longer need, or the whole
 `librelane_designs` directory.
 
+## The die size
+
+`scripts/asic/config.tcl` gives every lab a die of 1 mm × 1 mm. A lab can change this and other
+LibreLane settings in its own `asic_config.tcl`, next to its scripts.
+`07_synthesize_for_asic.bash` copies the file next to `config.tcl`, which sources it at its end,
+so the file holds only what differs. For example,
+`labs/1_basics/1_01_and_or_not_xor_de_morgan/asic_config.tcl` has:
+
+```
+set ::env(DIE_AREA) {0 0 200 200}
+```
+
+LibreLane fills the whole die with filler and tap cells, so the larger the die, the longer the
+design rule checks at the end of the flow, whatever the size of the design. For 1_01, with 29
+cells, the whole flow takes about 2 minutes on a 200 µm × 200 µm die, instead of about 20 minutes
+on 1 mm × 1 mm. The CPU labs use 0.5 mm × 0.5 mm.
+
+The die must leave room for the placement: the placer aims at a density of 45%, so keep the core
+area at least about three times the area of the cells in `run/asic_reports/area_after_synthesis.rpt`.
+
 ## Waiving problems of the synthesis checks
 
 After synthesis, LibreLane stops the flow on problems such as wires without a driver, logic loops
@@ -291,5 +311,3 @@ also describes Nix, the best option for regular use, and Docker. Any installatio
   seven-segment display. The graphics, sound, microphone, UART and GPIO ports of `lab_top` are
   not connected, so the logic that only drives them is removed and such labs produce an almost
   empty chip.
-* Every lab gets a die of 1 mm × 1 mm (0.5 mm × 0.5 mm for the CPU labs with their own
-  `asic_config.tcl`).

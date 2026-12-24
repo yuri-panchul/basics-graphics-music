@@ -894,11 +894,14 @@ librelane_report_summary ()
        && [ -f "$step/reports/pre_synth_chk.rpt" ]  \
        && [ -f "$step/reports/chk.rpt"           ]
     then
-        total=$(cat "$step/reports/pre_synth_chk.rpt" "$step/reports/chk.rpt"  \
-                | grep -c '^Warning:')
+        # awk counts here because grep -c fails when it counts 0 lines,
+        # which stops the script under "set -e"
+
+        total=$(awk '/^Warning:/ { n++ } END { print n + 0 }'  \
+                    "$step/reports/pre_synth_chk.rpt" "$step/reports/chk.rpt")
 
         kept=$(librelane_unwaived_check_problems  \
-                   "$reports_dir/asic_waivers.txt" "$run_dir" | grep -c .)
+                   "$reports_dir/asic_waivers.txt" "$run_dir" | awk 'END { print NR }')
 
         printf "%-25s %d of %d problems, in asic_waivers.txt\n"  \
             "Checks waived:" $((total - kept)) $total
@@ -1103,9 +1106,12 @@ librelane_synthesize_for_asic ()
 
     cp "$script_dir/asic/"*.tcl "$design_dir"
 
+    # config.tcl sources the lab's asic_config.tcl at its end,
+    # so that the lab's file holds only what differs, such as DIE_AREA
+
     if [ -f ../asic_config.tcl ]
     then
-        cp -f ../asic_config.tcl "$design_dir/config.tcl"
+        cp -f ../asic_config.tcl "$design_dir"
     fi
 
     #-------------------------------------------------------------------------
