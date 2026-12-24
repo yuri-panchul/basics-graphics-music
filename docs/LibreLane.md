@@ -179,6 +179,30 @@ Each run of `07_synthesize_for_asic.bash` also makes a new directory
 Old runs are not deleted. Delete the `runs` directories you no longer need, or the whole
 `librelane_designs` directory.
 
+## Waiving problems of the synthesis checks
+
+After synthesis, LibreLane stops the flow on problems such as wires without a driver, logic loops
+and conflicting drivers. A lab that has such a problem on purpose, for example LEDs that only the
+exercises drive, can list it in `asic_waivers.txt` next to its scripts. LibreLane cannot waive
+single problems, so `07_synthesize_for_asic.bash` does it:
+
+* The flow stops at the checks as before.
+* If the file waives every problem they found, the script continues the same run after the
+  checks, and `summary.txt` says how many problems were waived.
+* If any problem is not waived, the run stays stopped and the script prints the problems that
+  are not waived.
+
+Each line of the file is a part of one problem's message from `synthesis_checks_*.rpt`, matched
+as a fixed string. Empty lines and lines that start with `#` are ignored. For example, from
+`labs/1_basics/1_01_and_or_not_xor_de_morgan/asic_waivers.txt`:
+
+```
+lab_top.\led [7] is used but has no driver
+```
+
+Leave out the beginning of the message, such as `$paramod$7a8e...\`: it changes with the
+parameters of `lab_top`.
+
 ## If the AppImage cannot start
 
 The AppImage needs FUSE and unprivileged user namespaces. When it cannot start, the scripts
@@ -267,7 +291,5 @@ also describes Nix, the best option for regular use, and Docker. Any installatio
   seven-segment display. The graphics, sound, microphone, UART and GPIO ports of `lab_top` are
   not connected, so the logic that only drives them is removed and such labs produce an almost
   empty chip.
-* Labs that hide `lab_top` under `` `ifndef SIMULATION `` fail LibreLane's first step,
-  Verilator lint, because `labs/common/config.svh` treats Verilator as a simulator.
 * Every lab gets a die of 1 mm × 1 mm (0.5 mm × 0.5 mm for the CPU labs with their own
   `asic_config.tcl`).

@@ -644,6 +644,76 @@ librelane_copy_report ()
 
 #-----------------------------------------------------------------------------
 
+librelane_last_step ()
+{
+    local dir last=
+
+    for dir in "$1"/[0-9]*-*
+    do
+        if [ -d "$dir" ]
+        then
+            last=$(basename "$dir")
+        fi
+    done
+
+    printf "%s\n" "$last"
+}
+
+#-----------------------------------------------------------------------------
+#
+#   A lab can accept known problems of the synthesis checks, the step
+#   Checker.YosysSynthChecks, which stops the flow on wires without
+#   a driver, logic loops and conflicting drivers. LibreLane cannot
+#   waive single problems, so the lab lists them in asic_waivers.txt,
+#   next to its scripts: one line per problem, a part of its message,
+#   matched as a fixed string. Empty lines and lines starting with #
+#   are ignored.
+#
+#   The flow still stops at the checks. When the file waives every
+#   problem they found, 07 continues the same run after the checks.
+#   When any problem is not waived, the run stays stopped.
+#
+#-----------------------------------------------------------------------------
+
+librelane_unwaived_check_problems ()
+{
+    local waivers=$1 step
+
+    step=$(librelane_step_dir "$2" yosys-synthesis)
+
+    if    ! [ -f "$step/reports/pre_synth_chk.rpt" ]  \
+       || ! [ -f "$step/reports/chk.rpt" ]
+    then
+        printf "The reports of the synthesis checks are missing\n"
+        return
+    fi
+
+    # Each problem starts with "Warning:" in the two check reports
+
+    awk -v waivers="$waivers" '
+        BEGIN {
+            while ((getline line < waivers) > 0)
+            {
+                sub(/^[ \t]+/, "", line)
+                sub(/[ \t\r]+$/, "", line)
+
+                if (line != "" && line !~ /^#/)
+                    waiver[++n] = line
+            }
+        }
+
+        /^Warning:/ {
+            for (i = 1; i <= n; i++)
+                if (index($0, waiver[i]))
+                    next
+
+            print
+        }
+    ' "$step/reports/pre_synth_chk.rpt" "$step/reports/chk.rpt"
+}
+
+#-----------------------------------------------------------------------------
+
 librelane_rtl_lint_messages ()
 {
     # A Verilator message starts with % and goes on until the next one,
@@ -775,7 +845,7 @@ librelane_area_summary ()
 
 librelane_report_summary ()
 {
-    local run_dir=$1 reports_dir=$2 status=$3 f last_step= name text
+    local run_dir=$1 reports_dir=$2 status=$3 f name text step total kept
 
     printf "LibreLane run of %s\n%s\n\n" "$lab_name" "$run_dir"
 
@@ -783,12 +853,9 @@ librelane_report_summary ()
     then
         printf "The flow finished.\n"
     else
-        for f in "$run_dir"/[0-9]*-*
-        do
-            last_step=$(basename "$f")
-        done
+        printf "The flow stopped in the step %s:\n\n"  \
+            "$(librelane_last_step "$run_dir")"
 
-        printf "The flow stopped in the step %s:\n\n" "$last_step"
         sed 's/^/    /' "$run_dir/error.log" 2> /dev/null || true
     fi
 
@@ -820,6 +887,22 @@ librelane_report_summary ()
                 '/^Found and reported/ { printf "%-25s %s problems\n", name, $4 }' "$f"
         fi
     done
+
+    step=$(librelane_step_dir "$run_dir" yosys-synthesis)
+
+    if    [ -f "$reports_dir/asic_waivers.txt"   ]  \
+       && [ -f "$step/reports/pre_synth_chk.rpt" ]  \
+       && [ -f "$step/reports/chk.rpt"           ]
+    then
+        total=$(cat "$step/reports/pre_synth_chk.rpt" "$step/reports/chk.rpt"  \
+                | grep -c '^Warning:')
+
+        kept=$(librelane_unwaived_check_problems  \
+                   "$reports_dir/asic_waivers.txt" "$run_dir" | grep -c .)
+
+        printf "%-25s %d of %d problems, in asic_waivers.txt\n"  \
+            "Checks waived:" $((total - kept)) $total
+    fi
 
     if [ -f "$reports_dir/area_after_synthesis.rpt" ]
     then
@@ -867,6 +950,7 @@ librelane_report_summary ()
 
         case $name in
             summary.txt              ) continue                                         ;;
+            asic_waivers.txt         ) text="the waived problems of the checks"         ;;
             error.log                ) text="the errors of the run"                     ;;
             warning.log              ) text="the warnings of the run"                   ;;
             flow.log                 ) text="all the messages of the run"               ;;
@@ -907,6 +991,8 @@ librelane_copy_reports ()
     do
         librelane_copy_report "$run_dir/$f" "$reports_dir/$f"
     done
+
+    librelane_copy_report ../asic_waivers.txt "$reports_dir/asic_waivers.txt"
 
     # The RTL errors and warnings: from Verilator lint, then from Yosys.
     # When synthesis did not start, Yosys stopped in the JSON header step.
@@ -996,10 +1082,15 @@ librelane_copy_reports ()
 
 librelane_synthesize_for_asic ()
 {
-    local design_dir=$librelane_design_dir f run_dir run_tag status=0
+    local design_dir=$librelane_design_dir f run_dir run_tag status=0 problems
 
     # The reports go to the lab's run directory, the current one
     local reports_dir=$PWD/asic_reports
+
+    # The lab's waivers are next to its scripts, see the comment
+    # above librelane_unwaived_check_problems
+
+    local waivers=$PWD/../asic_waivers.txt
 
     mkdir -p "$design_dir/src"
 
@@ -1077,6 +1168,37 @@ librelane_synthesize_for_asic ()
         "$design_dir/config.tcl" || status=$?
 
     popd > /dev/null
+
+    if    [ $status != 0 ]   \
+       && [ -f "$waivers" ]  \
+       && [[ $(librelane_last_step "$run_dir") == *-checker-yosyssynthchecks ]]
+    then
+        problems=$(librelane_unwaived_check_problems "$waivers" "$run_dir")
+
+        if [ -z "$problems" ]
+        then
+            info "asic_waivers.txt waives all the problems the synthesis"  \
+                 "checks found. Continuing the run after the checks."
+
+            status=0
+            pushd "$design_dir" > /dev/null
+
+            # With the same run tag, LibreLane loads the finished steps
+            # and the latest design state, then goes on after the checks
+
+            run_librelane --flow Classic --run-tag "$run_tag"  \
+                --from Checker.YosysSynthChecks                \
+                --skip Checker.YosysSynthChecks                \
+                "$design_dir/config.tcl" || status=$?
+
+            popd > /dev/null
+        else
+            info "asic_waivers.txt does not waive these problems"  \
+                 "of the synthesis checks:"
+
+            printf "\n%s\n" "$problems" 1>&2
+        fi
+    fi
 
     if [ -d "$run_dir" ]
     then

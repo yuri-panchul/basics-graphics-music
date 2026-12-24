@@ -1,0 +1,12 @@
+# The problems of the LibreLane synthesis checks this lab accepts,
+# see "Waiving problems of the synthesis checks" in docs/LibreLane.md.
+#
+# The exercises drive led [7:2], until then these LEDs have no driver.
+# LibreLane ties them to 0.
+
+lab_top.\led [2] is used but has no driver
+lab_top.\led [3] is used but has no driver
+lab_top.\led [4] is used but has no driver
+lab_top.\led [5] is used but has no driver
+lab_top.\led [6] is used but has no driver
+lab_top.\led [7] is used but has no driver
