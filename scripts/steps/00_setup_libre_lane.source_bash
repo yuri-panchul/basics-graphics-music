@@ -608,10 +608,398 @@ run_librelane ()
 }
 
 #-----------------------------------------------------------------------------
+#
+#   After a run, 07 copies the main reports into the lab's run/asic_reports,
+#   so that a student does not need to search the LibreLane run directory:
+#   the RTL errors and warnings, the timing summaries and the critical
+#   paths, the area, and summary.txt with the result at a glance.
+#   The numbers of the step directories change between LibreLane
+#   versions, so the steps are found by name.
+#
+#-----------------------------------------------------------------------------
+
+librelane_step_dir ()
+{
+    local dir
+
+    for dir in "$1"/[0-9]*-"$2"
+    do
+        if [ -d "$dir" ]
+        then
+            printf "%s\n" "$dir"
+            return
+        fi
+    done
+}
+
+#-----------------------------------------------------------------------------
+
+librelane_copy_report ()
+{
+    if [ -f "$1" ]
+    then
+        cp "$1" "$2"
+    fi
+}
+
+#-----------------------------------------------------------------------------
+
+librelane_rtl_lint_messages ()
+{
+    # A Verilator message starts with % and goes on until the next one,
+    # or until the statistics at the end, which start with "- ".
+    # Keep all the errors and the warnings about the design's sources,
+    # not the ones about LibreLane's models of the standard cells.
+
+    awk -v src="$2/src/" '
+        /^%/  { keep = /^%Error/ || index($0, src) }
+        /^- / { keep = 0 }
+        keep
+    ' "$1" | sed "s|$2/||g"
+}
+
+#-----------------------------------------------------------------------------
+
+librelane_rtl_synthesis_messages ()
+{
+    # Yosys warnings start with "Warning:", and its errors have "ERROR:"
+    # after the file name and the line number, if there are any
+
+    awk '/^Warning:|ERROR:/' "$1" | sed "s|$2/||g"
+}
+
+#-----------------------------------------------------------------------------
+#
+#   The tables in the summary.rpt files of the STA steps separate their
+#   columns with the box-drawing character U+2502, \342\224\202 in UTF-8.
+#   After the spaces are removed, field 2 is the corner, field 3 the worst
+#   hold slack, field 6 the number of hold violations, field 8 the worst
+#   setup slack, field 11 the number of setup violations, and fields 13
+#   and 14 the numbers of max capacitance and max slew violations.
+#
+#-----------------------------------------------------------------------------
+
+librelane_worst_corner ()
+{
+    awk -v field="$2" '
+        BEGIN { FS = "\342\224\202" }
+
+        { gsub(/ /, "") }
+
+        $2 != "" && $2 != "Overall" && $field ~ /^-?[0-9.]+$/ &&
+        (worst == "" || $field + 0 < min + 0) {
+            worst = $2
+            min   = $field
+        }
+
+        END { print worst }
+    ' "$1"
+}
+
+#-----------------------------------------------------------------------------
+
+librelane_timing ()
+{
+    awk -v when="$2" '
+        BEGIN { FS = "\342\224\202" }
+
+        { gsub(/ /, "") }
+
+        $2 == "Overall" {
+            printf "    %-20s %11s %10s %11s %10s %8s %8s\n",
+                   when, $8 " ns", $11, $3 " ns", $6, $14, $13
+        }
+    ' "$1"
+}
+
+#-----------------------------------------------------------------------------
+
+librelane_area ()
+{
+    # All the areas and the cell counts of metrics.json, which has
+    # one "key": value pair per line. The areas are in square micrometers.
+
+    awk -F '"' '/"design__(die|core)__(area|bbox)"|"design__instance__(count|area|utilization)/ {
+        value = $3
+        sub(/^: */, "", value)
+        sub(/,$/, "", value)
+
+        if (value == "")
+            value = $4
+
+        printf "%-60s %s\n", $2, value
+    }' "$1"
+}
+
+#-----------------------------------------------------------------------------
+
+librelane_area_summary ()
+{
+    # The cells of the design itself are the ones without the fill,
+    # tap and end cap cells that every layout has
+
+    awk -F '"' '
+        {
+            value = $3
+            gsub(/[:, ]/, "", value)
+            metric[$2] = value
+        }
+
+        /"design__instance__(count|area)__class:/ && $2 !~ /class:(fill|tap|endcap)/ {
+            if ($2 ~ /__area__/)
+                area += value
+            else
+                count += value
+        }
+
+        END {
+            printf "%-25s %s square micrometers\n", "Die area:",
+                   metric["design__die__area"]
+
+            printf "%-25s %s square micrometers\n", "Core area:",
+                   metric["design__core__area"]
+
+            printf "%-25s %d, %.1f square micrometers, %.1f%% of the core\n",
+                   "Standard cells:",
+                   metric["design__instance__count__stdcell"],
+                   metric["design__instance__area__stdcell"],
+                   100 * metric["design__instance__utilization"]
+
+            printf "%-25s %d, %.1f square micrometers\n",
+                   "Without fill and taps:", count, area
+        }
+    ' "$1"
+}
+
+#-----------------------------------------------------------------------------
+
+librelane_report_summary ()
+{
+    local run_dir=$1 reports_dir=$2 status=$3 f last_step= name text
+
+    printf "LibreLane run of %s\n%s\n\n" "$lab_name" "$run_dir"
+
+    if [ "$status" = 0 ]
+    then
+        printf "The flow finished.\n"
+    else
+        for f in "$run_dir"/[0-9]*-*
+        do
+            last_step=$(basename "$f")
+        done
+
+        printf "The flow stopped in the step %s:\n\n" "$last_step"
+        sed 's/^/    /' "$run_dir/error.log" 2> /dev/null || true
+    fi
+
+    printf "\n"
+
+    if [ -f "$reports_dir/lint_messages.txt" ]
+    then
+        awk '/^%Error/ && !/Exiting due to/ { e++ }
+             /^%Warning/                    { w++ }
+             END { printf "%-25s %d errors, %d warnings in the sources\n", "Lint:", e, w }'  \
+            "$reports_dir/lint_messages.txt"
+    fi
+
+    if [ -f "$reports_dir/synthesis_messages.txt" ]
+    then
+        awk '/ERROR:/    { e++ }
+             /^Warning:/ { w++ }
+             END { printf "%-25s %d errors, %d warnings\n", "Synthesis:", e, w }'  \
+            "$reports_dir/synthesis_messages.txt"
+    fi
+
+    for name in before after
+    do
+        f=$reports_dir/synthesis_checks_${name}_mapping.rpt
+
+        if [ -f "$f" ]
+        then
+            awk -v name="Checks $name mapping:"  \
+                '/^Found and reported/ { printf "%-25s %s problems\n", name, $4 }' "$f"
+        fi
+    done
+
+    if [ -f "$reports_dir/area_after_synthesis.rpt" ]
+    then
+        awk '/Chip area for module/ {
+                 printf "%-25s %s square micrometers\n", "Area after synthesis:", $NF
+             }' "$reports_dir/area_after_synthesis.rpt"
+    fi
+
+    if [ -f "$reports_dir/timing_before_layout_summary.rpt" ]
+    then
+        printf "\nTiming, worst of all corners:\n\n"
+
+        printf "    %-20s %11s %10s %11s %10s %8s %8s\n"     \
+               "" "setup" "setup" "hold" "hold" "max" "max"  \
+               "" "slack" "violations" "slack" "violations" "slew" "cap"
+
+        librelane_timing "$reports_dir/timing_before_layout_summary.rpt" "before placement"
+    fi
+
+    if [ -f "$reports_dir/timing_summary.rpt" ]
+    then
+        librelane_timing "$reports_dir/timing_summary.rpt" "after routing"
+    fi
+
+    if [ -f "$run_dir/final/metrics.json" ]
+    then
+        printf "\n"
+        librelane_area_summary "$run_dir/final/metrics.json"
+    fi
+
+    if [ -f "$reports_dir/manufacturability.rpt" ]
+    then
+        printf "\n"
+
+        awk '/^\* /          { name = substr($0, 3); next }
+             name != "" && NF { printf "%-25s %s\n", name ":", $0; name = "" }'  \
+            "$reports_dir/manufacturability.rpt"
+    fi
+
+    printf "\nThe files here:\n\n"
+
+    for f in "$reports_dir"/*
+    do
+        name=$(basename "$f")
+
+        case $name in
+            summary.txt              ) continue                                         ;;
+            error.log                ) text="the errors of the run"                     ;;
+            warning.log              ) text="the warnings of the run"                   ;;
+            flow.log                 ) text="all the messages of the run"               ;;
+            lint_messages.txt        ) text="Verilator lint messages about the sources" ;;
+            synthesis_messages.txt   ) text="Yosys errors and warnings"                 ;;
+            synthesis_checks_*       ) text="undriven wires, logic loops and so on"     ;;
+            latches.rpt              ) text="the latches Yosys inferred"                ;;
+            area_after_synthesis.rpt ) text="the cells and their area after synthesis"  ;;
+            timing_before_layout_*   ) text="timing before placement"                   ;;
+            timing_*                 ) text="timing after routing"                      ;;
+            area.txt                 ) text="the areas and cell counts after routing"   ;;
+            metrics.json             ) text="all the metrics of the run"                ;;
+            manufacturability.rpt    ) text="the antenna, LVS and DRC results"          ;;
+            *                        ) text=                                            ;;
+        esac
+
+        case $name in
+            *_summary.rpt     ) text="$text, every corner"                      ;;
+            *_setup_paths_*   ) text="$text, setup paths of the worst corner"   ;;
+            *_hold_paths_*    ) text="$text, hold paths of the worst corner"    ;;
+        esac
+
+        printf "    %-55s %s\n" "$name" "$text"
+    done
+}
+
+#-----------------------------------------------------------------------------
+
+librelane_copy_reports ()
+{
+    local run_dir=$1 reports_dir=$2 status=$3
+    local design_dir=$librelane_design_dir
+    local corner f name sta step synth
+
+    mkdir -p "$reports_dir"
+
+    for f in error.log warning.log flow.log
+    do
+        librelane_copy_report "$run_dir/$f" "$reports_dir/$f"
+    done
+
+    # The RTL errors and warnings: from Verilator lint, then from Yosys.
+    # When synthesis did not start, Yosys stopped in the JSON header step.
+
+    step=$(librelane_step_dir "$run_dir" verilator-lint)
+
+    if [ -f "$step/verilator-lint.log" ]
+    then
+        librelane_rtl_lint_messages "$step/verilator-lint.log" "$design_dir"  \
+            > "$reports_dir/lint_messages.txt"
+    fi
+
+    synth=$(librelane_step_dir "$run_dir" yosys-synthesis)
+
+    if [ -z "$synth" ]
+    then
+        synth=$(librelane_step_dir "$run_dir" yosys-jsonheader)
+    fi
+
+    for f in "$synth"/yosys-*.log
+    do
+        if [ -f "$f" ]
+        then
+            librelane_rtl_synthesis_messages "$f" "$design_dir"  \
+                > "$reports_dir/synthesis_messages.txt"
+        fi
+    done
+
+    librelane_copy_report "$synth/reports/pre_synth_chk.rpt"  \
+        "$reports_dir/synthesis_checks_before_mapping.rpt"
+
+    librelane_copy_report "$synth/reports/chk.rpt"  \
+        "$reports_dir/synthesis_checks_after_mapping.rpt"
+
+    librelane_copy_report "$synth/reports/latch.rpt" "$reports_dir/latches.rpt"
+    librelane_copy_report "$synth/reports/stat.rpt"  "$reports_dir/area_after_synthesis.rpt"
+
+    # The timing: the summary of every corner, and the critical paths
+    # of the corners with the worst setup and the worst hold slack
+
+    for sta in staprepnr stapostpnr
+    do
+        step=$(librelane_step_dir "$run_dir" "openroad-$sta")
+
+        if ! [ -f "$step/summary.rpt" ]
+        then
+            continue
+        fi
+
+        if [ $sta = staprepnr ]
+        then
+            name=timing_before_layout
+        else
+            name=timing
+        fi
+
+        cp "$step/summary.rpt" "$reports_dir/${name}_summary.rpt"
+
+        corner=$(librelane_worst_corner "$step/summary.rpt" 8)
+
+        librelane_copy_report "$step/$corner/max.rpt"  \
+            "$reports_dir/${name}_setup_paths_$corner.rpt"
+
+        corner=$(librelane_worst_corner "$step/summary.rpt" 3)
+
+        librelane_copy_report "$step/$corner/min.rpt"  \
+            "$reports_dir/${name}_hold_paths_$corner.rpt"
+    done
+
+    # The area after placement and routing, and the other results
+    f=$run_dir/final/metrics.json
+
+    if [ -f "$f" ]
+    then
+        cp "$f" "$reports_dir"
+        librelane_area "$f" > "$reports_dir/area.txt"
+    fi
+
+    step=$(librelane_step_dir "$run_dir" misc-reportmanufacturability)
+    librelane_copy_report "$step/manufacturability.rpt" "$reports_dir/manufacturability.rpt"
+
+    librelane_report_summary "$run_dir" "$reports_dir" "$status"  \
+        > "$reports_dir/summary.txt"
+}
+
+#-----------------------------------------------------------------------------
 
 librelane_synthesize_for_asic ()
 {
-    local design_dir=$librelane_design_dir f
+    local design_dir=$librelane_design_dir f run_dir run_tag status=0
+
+    # The reports go to the lab's run directory, the current one
+    local reports_dir=$PWD/asic_reports
 
     mkdir -p "$design_dir/src"
 
@@ -674,12 +1062,40 @@ librelane_synthesize_for_asic ()
          "20 minutes on a 4-core computer, most of it in the design"     \
          "rule checks at the end."
 
+    # The run gets the kind of name LibreLane gives by default,
+    # set here so that the reports can be found after the run
+
+    run_tag=RUN_$(date +%Y-%m-%d_%H-%M-%S)
+    run_dir=$design_dir/runs/$run_tag
+
+    # :? stops the script if reports_dir is empty, instead of removing from /
+    rm -rf "${reports_dir:?}"
+
     pushd "$design_dir" > /dev/null
-    run_librelane --flow Classic "$design_dir/config.tcl"
+
+    run_librelane --flow Classic --run-tag "$run_tag"  \
+        "$design_dir/config.tcl" || status=$?
+
     popd > /dev/null
 
-    info "Done running the LibreLane flow."  \
-         "The runs and their reports are in \"$design_dir/runs\""
+    if [ -d "$run_dir" ]
+    then
+        librelane_copy_reports "$run_dir" "$reports_dir" $status
+    fi
+
+    if [ $status != 0 ] && [ -d "$run_dir" ]
+    then
+        error "LibreLane stopped with an error. The main reports"  \
+              "are in \"$reports_dir\", the whole run is in"       \
+              "\"$run_dir\""
+    elif [ $status != 0 ]
+    then
+        error "LibreLane stopped before it started the run"
+    fi
+
+    info "Done running the LibreLane flow. The main reports"  \
+         "are in \"$reports_dir\", the whole run is in"       \
+         "\"$run_dir\""
 }
 
 #-----------------------------------------------------------------------------

@@ -141,7 +141,29 @@ steps.
 
 ## Where the results are
 
-Each run of `07_synthesize_for_asic.bash` makes a new directory
+After each run, `07_synthesize_for_asic.bash` copies the main reports into the lab's
+`run/asic_reports`, so you do not need to search the run directory. It does this also when the
+flow stops with an error, with the reports the run has made by then:
+
+* `summary.txt` gives the result at a glance: where the flow stopped and why, the numbers of lint
+  and synthesis errors and warnings, the worst slacks and violations before placement and after
+  routing, the areas, and the antenna, LVS and DRC results. It ends with a list of the files.
+* `lint_messages.txt` has the Verilator errors and the warnings about the lab's sources, without
+  the warnings about LibreLane's models of the standard cells. `synthesis_messages.txt` has the
+  Yosys errors and warnings, and `synthesis_checks_*.rpt` the problems that stop the flow after
+  synthesis, such as wires without a driver.
+* `timing_summary.rpt` has the timing after routing for every corner, and
+  `timing_setup_paths_<corner>.rpt` and `timing_hold_paths_<corner>.rpt` the critical paths of
+  the corners with the worst setup and the worst hold slack. The `timing_before_layout_*` files
+  are the same before placement.
+* `area_after_synthesis.rpt` has the cells and their area after synthesis, and `area.txt` the
+  areas and the cell counts after routing. `metrics.json` has all the metrics of the run.
+* `error.log`, `warning.log` and `flow.log` are the messages of the whole run.
+
+The directory is emptied at the start of each run, and `01_clean.bash` deletes it with the rest
+of `run`.
+
+Each run of `07_synthesize_for_asic.bash` also makes a new directory
 `librelane_designs/<lab>/runs/RUN_<date>_<time>`:
 
 * `final/` has the results: `gds/` (the layout), `nl/` and `pnl/` (the netlists, without and with
