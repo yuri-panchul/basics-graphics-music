@@ -25,6 +25,12 @@
     // Underscore below is needed so that Verilator
     // does not recognize this comment as a directive.
     // _ Verilator https://www.veripool.org/wiki/verilator
+
+    `ifdef __librelane__
+        // LibreLane runs Verilator only for lint
+        // and synthesizes with Yosys, so this is not a simulation
+        `define NO_SIMULATION
+    `endif
 `elsif XILINX_ISIM
     // Xilinx ISE Simulator
 `elsif XILINX_SIMULATOR
