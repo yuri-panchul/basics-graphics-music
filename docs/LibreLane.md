@@ -32,8 +32,9 @@ On Windows, the scripts do the same inside WSL2. On macOS, you install LibreLane
   | The SkyWater 130 nm PDK in `~/.ciel`, downloaded by the first run | 0.34 GB | 2.2 GB |
   | One run of `1_06_binary_counter` | | about 1 GB |
 
-  A run is large because every lab gets a 1 mm × 1 mm die, and the filler cells of the empty
-  area take most of the space.
+  A run is large because a lab gets a 1 mm × 1 mm die, unless its own `asic_config.tcl` sets a
+  smaller one (see [The die size](#the-die-size)), and the filler cells of the empty area take
+  most of the space.
 
 ## On Linux
 
@@ -188,16 +189,19 @@ so the file holds only what differs. For example,
 `labs/1_basics/1_01_and_or_not_xor_de_morgan/asic_config.tcl` has:
 
 ```
-set ::env(DIE_AREA) {0 0 200 200}
+set ::env(DIE_AREA) {0 0 50 50}
 ```
 
 LibreLane fills the whole die with filler and tap cells, so the larger the die, the longer the
 design rule checks at the end of the flow, whatever the size of the design. For 1_01, with 29
-cells, the whole flow takes about 2 minutes on a 200 µm × 200 µm die, instead of about 20 minutes
+cells, the whole flow takes about 1.5 minutes on a 50 µm × 50 µm die, instead of about 21 minutes
 on 1 mm × 1 mm. The CPU labs use 0.5 mm × 0.5 mm.
 
 The die must leave room for the placement: the placer aims at a density of 45%, so keep the core
 area at least about three times the area of the cells in `run/asic_reports/area_after_synthesis.rpt`.
+It must also leave room for the power grid: on 40 µm × 40 µm, the flow stops in
+`OpenROAD.GeneratePDN` with `PDN-0185 Insufficient width ... to add straps`, because the first
+power straps of sky130 are about 16 µm inside the core.
 
 ## Waiving problems of the synthesis checks
 
