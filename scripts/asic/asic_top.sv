@@ -46,8 +46,6 @@ module asic_top
         .abcdefgh  ( abcdefgh ),
         .digit     ( digit    ),
 
-//        .vsync     (          ),
-//        .hsync     (          ),
         .red       (          ),
         .green     (          ),
         .blue      (          ),
