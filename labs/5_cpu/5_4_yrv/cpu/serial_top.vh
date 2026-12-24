@@ -1,3 +1,5 @@
+`include "serial_rx.vh"
+`include "serial_tx.vh"
 /*******************************************************************************************/
 /**                                                                                       **/
 /** Copyright 2021 Monte J. Dalrymple                                                     **/
