@@ -43,6 +43,7 @@ module sr_soc
     wire         memWrite;
 
     wire cpu_im_req;
+    wire init_im_req;
     assign im_req = init_im_req | cpu_im_req;
 
     sr_cpu cpu
@@ -94,7 +95,6 @@ module sr_soc
     // Reset detect for initial memory request
     logic d1;
     logic d2;
-    wire init_im_req;
 
     always_ff @(posedge clk)
       if (rst) begin
