@@ -1,6 +1,6 @@
 `include "config.svh"
 
-module lab_specific_asic_top
+module asic_top
 # (
     parameter clk_mhz = 50,
               w_key   = 1,

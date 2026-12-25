@@ -1,13 +1,9 @@
 # User config
 
-# The top module of the chip: lab_specific_asic_top if the lab has its own
-# lab_specific_asic_top.sv, otherwise asic_top from the default asic_top.sv
+# The top module of the chip, from the lab's own asic_top.sv if it has one,
+# otherwise from the default asic_top.sv
 
-if { [file exists $::env(DESIGN_DIR)/src/lab_specific_asic_top.sv] } {
-  set ::env(DESIGN_NAME) lab_specific_asic_top
-} else {
-  set ::env(DESIGN_NAME) asic_top
-}
+set ::env(DESIGN_NAME) asic_top
 
 # The sources: first the files of the lab's sv_file_list.f in its order, as the
 # simulation reads them, so that packages come before their users. Then the

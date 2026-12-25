@@ -2,7 +2,7 @@
 
 // The default top module of the chip. It has the parameters and ports
 // of lab_top, so every port of lab_top is a pin of the chip. A lab can
-// have its own top module instead, in lab_specific_asic_top.sv.
+// have its own top module instead, also asic_top, in its own asic_top.sv.
 
 module asic_top
 # (

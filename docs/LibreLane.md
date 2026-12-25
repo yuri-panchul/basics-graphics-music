@@ -238,11 +238,10 @@ labs take about 7 minutes on a 4-core computer.
 
 By default, the top module of the chip is `asic_top` from `scripts/asic/asic_top.sv`. It has
 the parameters and ports of `lab_top`, so every port of `lab_top` is a pin of the chip, with 8
-GPIO pins, `w_gpio = 8`. A lab can have its own top module instead: a file
-`lab_specific_asic_top.sv` next to the lab's scripts, with a module of the same name,
-`lab_specific_asic_top`. The script then synthesizes it and does not use `asic_top.sv`. For
-example, the top module of a lab that uses only one key and the LEDs can give the chip only
-these pins.
+GPIO pins, `w_gpio = 8`. A lab can have its own top module instead, also named `asic_top`, in
+its own `asic_top.sv` next to the lab's scripts. The script then synthesizes it instead of the
+default one. For example, the top module of a lab that uses only one key and the LEDs can give
+the chip only these pins.
 
 The simulation and the FPGA synthesis read this file as well, as they read the other `.sv`
 files of the lab, but do not use the module, since their top modules are `tb` and
