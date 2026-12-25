@@ -5,6 +5,11 @@ set ::env(VERILOG_FILES) [glob $::env(DESIGN_DIR)/src/*.{v,sv}]
 
 set ::env(CLOCK_PORT) "clk"
 
+# Slang reads the whole SystemVerilog language, unlike the built-in front end
+# of Yosys, and the synthesis checks then see the design across the modules
+
+set ::env(USE_SLANG) 1
+
 set ::env(FP_SIZING) "absolute"
 set ::env(DIE_AREA) {0 0 1000 1000}
 

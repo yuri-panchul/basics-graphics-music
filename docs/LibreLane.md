@@ -221,11 +221,12 @@ as a fixed string. Empty lines and lines that start with `#` are ignored. For ex
 `labs/1_basics/1_01_and_or_not_xor_de_morgan/asic_waivers.txt`:
 
 ```
-lab_top.\led [7] is used but has no driver
+led [7] is used but has no driver
 ```
 
-Leave out the beginning of the message, such as `$paramod$7a8e...\`: it changes with the
-parameters of `lab_top`.
+Leave out the hierarchical name of the wire, such as `asic_top.\i_lab_top.` in
+`Wire asic_top.\i_lab_top.led [7] is used but has no driver`: it depends on the front end of
+Yosys and on the parameters of the modules.
 
 ## If the AppImage cannot start
 
@@ -312,6 +313,11 @@ also describes Nix, the best option for regular use, and Docker. Any installatio
 ## Known limitations
 
 * `asic_top.sv` in `scripts/asic` connects the clock, reset, keys, switches, LEDs and the
-  seven-segment display. The graphics, sound, microphone, UART and GPIO ports of `lab_top` are
-  not connected, so the logic that only drives them is removed and such labs produce an almost
-  empty chip.
+  seven-segment display. It ties the inputs `x`, `y` and `mic` of `lab_top` to 0 and `uart_rx`
+  to 1, and leaves the graphics, sound and UART outputs and the GPIO unconnected, so the logic
+  that only drives them is removed and such labs produce an almost empty chip.
+* The flow reads the sources with slang (`USE_SLANG` in `scripts/asic/config.tcl`), which
+  reads the whole SystemVerilog language and lets the synthesis checks see the design across
+  the modules. It is stricter than the built-in front end of Yosys: for example, it rejects an
+  identifier used before its declaration and an index outside a vector, such as `gpio [1]` when
+  `asic_top.sv` gives `lab_top` no GPIO.

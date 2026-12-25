@@ -3,10 +3,13 @@
 #
 # The exercises drive led [7:2], until then these LEDs have no driver.
 # LibreLane ties them to 0.
+#
+# The lines leave out the hierarchical name of the wire, such as
+# asic_top.\i_lab_top., which depends on the front end of Yosys.
 
-lab_top.\led [2] is used but has no driver
-lab_top.\led [3] is used but has no driver
-lab_top.\led [4] is used but has no driver
-lab_top.\led [5] is used but has no driver
-lab_top.\led [6] is used but has no driver
-lab_top.\led [7] is used but has no driver
+led [2] is used but has no driver
+led [3] is used but has no driver
+led [4] is used but has no driver
+led [5] is used but has no driver
+led [6] is used but has no driver
+led [7] is used but has no driver

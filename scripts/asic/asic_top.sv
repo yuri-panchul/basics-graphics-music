@@ -46,12 +46,19 @@ module asic_top
         .abcdefgh  ( abcdefgh ),
         .digit     ( digit    ),
 
+        // The chip has no screen, microphone or UART, so their inputs
+        // are tied to constants: no input of lab_top is left undriven.
+        // 1 is the idle level of UART.
+
+        .x         ( '0       ),
+        .y         ( '0       ),
+
         .red       (          ),
         .green     (          ),
         .blue      (          ),
-        .uart_rx   (          ),
+        .uart_rx   ( '1       ),
         .uart_tx   (          ),
-        .mic       (          ),
+        .mic       ( '0       ),
         .sound     (          ),
         .gpio      (          )
     );
