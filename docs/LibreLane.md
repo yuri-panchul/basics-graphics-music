@@ -203,6 +203,14 @@ It must also leave room for the power grid: on 40 µm × 40 µm, the flow stops 
 `OpenROAD.GeneratePDN` with `PDN-0185 Insufficient width ... to add straps`, because the first
 power straps of sky130 are about 16 µm inside the core.
 
+## The order of the source files
+
+`07_synthesize_for_asic.bash` copies the sources of the lab, its subdirectories included, into one
+`src` directory. If the lab has `sv_file_list.f`, as the simulation and Vivado use, the script
+copies it too, and `config.tcl` passes the files it lists to LibreLane first, in its order and
+without `tb.sv`, so that a package comes before the files that use it. The other files follow in
+sorted order, as the simulation of a lab without the list reads them.
+
 ## Waiving problems of the synthesis checks
 
 After synthesis, LibreLane stops the flow on problems such as wires without a driver, logic loops

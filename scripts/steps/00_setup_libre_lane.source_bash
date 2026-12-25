@@ -1099,6 +1099,7 @@ librelane_synthesize_for_asic ()
 
     # :? stops the script if design_dir is empty, instead of removing from /
     rm -rf "${design_dir:?}"/*.tcl                \
+           "${design_dir:?}/sv_file_list.f"       \
            "${design_dir:?}/src"/*.{v,vh,sv,svh}  \
            "${design_dir:?}/src"/*.hex
 
@@ -1112,6 +1113,14 @@ librelane_synthesize_for_asic ()
     if [ -f ../asic_config.tcl ]
     then
         cp -f ../asic_config.tcl "$design_dir"
+    fi
+
+    # config.tcl reads the sources in the order of the lab's sv_file_list.f,
+    # as the simulation does, so that packages come before their users
+
+    if [ -f ../sv_file_list.f ]
+    then
+        cp -f ../sv_file_list.f "$design_dir"
     fi
 
     #-------------------------------------------------------------------------
@@ -1156,8 +1165,8 @@ librelane_synthesize_for_asic ()
     #-------------------------------------------------------------------------
 
     info "Running the LibreLane flow. For a small lab, it takes about"   \
-         "20 minutes on a 4-core computer, most of it in the design"     \
-         "rule checks at the end."
+         "6.5 minutes on a 4-core computer, about half of it in the"     \
+         "design rule checks at the end."
 
     # The run gets the kind of name LibreLane gives by default,
     # set here so that the reports can be found after the run
