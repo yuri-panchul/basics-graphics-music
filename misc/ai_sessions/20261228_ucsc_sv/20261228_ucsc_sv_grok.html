@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>UCSC Silicon Valley Extension: VLSI, FPGA, SystemVerilog, Design Verification & Embedded Courses</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; line-height: 1.4; }
+        h1 { color: #003366; }
+        table { border-collapse: collapse; width: 100%; margin-top: 20px; }
+        th, td { border: 1px solid #ddd; padding: 10px; text-align: left; vertical-align: top; }
+        th { background-color: #003366; color: white; }
+        tr:nth-child(even) { background-color: #f2f2f2; }
+        .category { font-weight: bold; color: #0066cc; }
+        .note { font-size: 0.9em; color: #555; margin-top: 20px; }
+    </style>
+</head>
+<body>
+    <h1>UC Santa Cruz Silicon Valley Extension Courses</h1>
+    <h2>VLSI, FPGA, SystemVerilog, Design Verification & Embedded Programming</h2>
+    <p><em>Prepared by model effort level using prompts by Yuri Panchul.</em></p>
+    <p>This table lists relevant courses from the Silicon Chip Design & Semiconductor Engineering Certificate, Embedded Systems Certificate, and VLSI Engineering Concentration (as of late 2025 / early 2026 data). Relations are to the open-source educational repositories <strong>systemverilog-homework</strong> (progressive SystemVerilog exercises with self-checking testbenches covering logic, FSMs, pipelining, FIFO, CPU, cache) and <strong>basics-graphics-music</strong> (portable SystemVerilog/Verilog FPGA labs for beginners covering basic logic, counters, graphics rendering, music/audio synthesis, supporting many Xilinx/Altera/Gowin/Lattice boards).</p>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Course Name</th>
+                <th>Code</th>
+                <th>Category</th>
+                <th>Brief Description</th>
+                <th>Relation to SystemVerilog Homework</th>
+                <th>Relation to Basics-Graphics-Music</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td>Digital Logic Design Using Verilog</td>
+                <td>VLSI.X404</td>
+                <td class="category">VLSI / FPGA / SV Basics</td>
+                <td>Practical introduction to digital logic design using Verilog. Hands-on coding of combinational and sequential circuits (muxes, counters, FSMs, arithmetic). ~3000 lines of code, structural/dataflow/behavioral modeling, simulation and synthesis.</td>
+                <td>Direct foundational match. Homework starts with combinational logic, sequential basics, FSMs, arithmetic — the exact skills practiced here. Self-checking TBs in the repo reinforce the same modeling styles.</td>
+                <td>Strong match for early labs (gates, counters, shift registers, hex displays). BGM labs are FPGA-synthesizable versions of these concepts with board-specific top-level wrappers.</td>
+            </tr>
+            <tr>
+                <td>SystemVerilog Assertions and Formal Verification</td>
+                <td>VLSI.X411</td>
+                <td class="category">SystemVerilog / Design Verification</td>
+                <td>Introduction to SystemVerilog (IEEE 1800) enhancements, SystemVerilog Assertions (SVA) syntax and concepts (immediate/concurrent), writing assertions for protocols, and formal verification theory with tools, counter-example debugging, and refinement.</td>
+                <td>Extends the self-checking testbenches in the homework. Students can add SVA properties to the provided DUTs (FSMs, FIFOs, CPUs) for stronger functional checking beyond simple $error statements.</td>
+                <td>Useful for verifying timing-sensitive graphics and audio modules (e.g., VGA sync generators, audio sample streams) in BGM labs. Formal techniques can prove properties of pure combinational or simple sequential blocks.</td>
+            </tr>
+            <tr>
+                <td>Advanced Verification with SystemVerilog OOP Testbench</td>
+                <td>VLSI.X400</td>
+                <td class="category">SystemVerilog / Design Verification</td>
+                <td>Advanced SystemVerilog verification features: OOP testbenches (classes, inheritance, polymorphism, virtual interfaces, mailboxes, queues), constrained-random, functional coverage (covergroups), layered environments leading toward UVM. Prerequisite for UVM course.</td>
+                <td>Natural next step after the simple self-checking TBs. The homework DUTs (especially FIFO, flow control, CPU, cache) are ideal vehicles for building full OOP testbenches with randomization and coverage.</td>
+                <td>Can be applied to more complex BGM designs (graphics pipelines, music synthesizers, game FSMs) to create industrial-style verification environments instead of simple stimulus.</td>
+            </tr>
+            <tr>
+                <td>System and Functional Verification Using UVM (Universal Verification Methodology)</td>
+                <td>VLSI.X410</td>
+                <td class="category">Design Verification / SystemVerilog</td>
+                <td>Industry-standard UVM methodology on SystemVerilog. Building complete UVM environments (driver, monitor, sequencer, agent, scoreboard, coverage). Prerequisite: Advanced SV OOP Testbench.</td>
+                <td>Advanced application of verification skills. Homework modules provide ready-made DUTs to practice full UVM testbenches for job-interview level microarchitecture verification.</td>
+                <td>Less direct (BGM focuses on synthesizable design), but UVM can verify larger integrated BGM systems or student extensions of the labs.</td>
+            </tr>
+            <tr>
+                <td>AI for Autonomous Driving Systems: Concepts to FPGA</td>
+                <td>VLSI.X416</td>
+                <td class="category">FPGA / VLSI / Verification</td>
+                <td>Fundamentals of AD systems (ML, computer vision, object/lane/traffic-sign detection). Practical FPGA design using Verilog, testbench development, bit-true simulation, and system synthesis.</td>
+                <td>Reinforces Verilog modeling and testbench skills from the homework. Similar to arithmetic and sequential exercises but applied to vision pipelines.</td>
+                <td>Direct parallel to BGM graphics labs. Both involve rendering/processing visual data on FPGA; students can implement simple vision kernels using BGM display interfaces.</td>
+            </tr>
+            <tr>
+                <td>Practical Design with Xilinx FPGAs</td>
+                <td>EMBD.X408</td>
+                <td class="category">FPGA / Embedded</td>
+                <td>Practical programmable logic design with Xilinx FPGAs (Virtex-7, Artix, Kintex, Zynq). Focus on implementation quality: clocking, CDC, jitter, power, using Vivado. Student project on Zynq board. Covers RAM, DSP, fabric.</td>
+                <td>Applies the language and microarchitecture knowledge from homework to real Xilinx devices and Vivado flow. Homework designs can be retargeted as student projects.</td>
+                <td>Excellent complement. BGM has full support for Xilinx boards and Vivado synthesis scripts. Course provides deeper vendor-tool and board-level skills that enhance BGM lab experience.</td>
+            </tr>
+            <tr>
+                <td>Introduction to VLSI and ASIC Design</td>
+                <td>VLSI.X403</td>
+                <td class="category">VLSI</td>
+                <td>Overview of the full ASIC/SoC development cycle from RTL synthesis to tape-out. Architecture, microarchitecture, synthesis, simulation, routing, DFT, packaging. Hands-on with design tools.</td>
+                <td>Provides the industrial context for why the microarchitectural exercises (CPU, cache, pipelining) in the homework matter. Homework designs are the “RTL” stage of this flow.</td>
+                <td>Connects BGM FPGA prototypes to the ASIC path. Many BGM designs can be taken through open-source ASIC flows (OpenROAD) as student extensions.</td>
+            </tr>
+            <tr>
+                <td>Physical Design Flow From Netlist to GDSII</td>
+                <td>VLSI.X408</td>
+                <td class="category">VLSI / Physical Design</td>
+                <td>Complete physical design flow: synthesis to GDSII. Placement, routing, timing, using industry tools (Cadence, Synopsys, OpenROAD).</td>
+                <td>Backend continuation of front-end RTL written in the homework style. Students can synthesize homework modules and take them through physical design.</td>
+                <td>Similar: BGM designs can be used as source RTL for learning the physical design flow on open-source or commercial tools.</td>
+            </tr>
+            <tr>
+                <td>Timing Closure in Silicon IC Design</td>
+                <td>VLSI.X414</td>
+                <td class="category">VLSI</td>
+                <td>Static Timing Analysis (STA), constraints, ECO, signal integrity, PVT/OCV, clock domain crossing for ASIC/FPGA/SoC. Tools such as PrimeTime.</td>
+                <td>Advanced timing skills that apply to high-performance designs (pipelined CPU, cache) in the homework. Helps understand why certain coding styles matter for timing.</td>
+                <td>Relevant for optimizing BGM graphics and audio pipelines for higher clock frequencies or tighter timing on real FPGA boards.</td>
+            </tr>
+            <tr>
+                <td>ASIC Physical Design, Advanced</td>
+                <td>VLSI.X402</td>
+                <td class="category">VLSI</td>
+                <td>Advanced backend techniques at nanometer nodes: UPF multi-Vt/Vdd, CTS, IR drop, congestion, hierarchical design, using IC Compiler / Innovus.</td>
+                <td>Further advanced application of designs originating from SystemVerilog RTL exercises.</td>
+                <td>Indirect — more ASIC-focused than the FPGA-centric BGM labs.</td>
+            </tr>
+            <tr>
+                <td>Practical DFT Concepts for ASICs, SoC and SiP</td>
+                <td>VLSI.X409</td>
+                <td class="category">VLSI / Design Verification</td>
+                <td>Design for Test: scan, BIST, ATPG, DFT insertion and verification for ASICs and SoCs.</td>
+                <td>DFT techniques can be applied to homework modules (especially sequential and CPU designs) to practice testability insertion and verification.</td>
+                <td>Less direct for pure FPGA labs, but concepts transfer when moving BGM designs toward ASIC.</td>
+            </tr>
+            <tr>
+                <td>High-Performance Computer Architecture</td>
+                <td>VLSI.X415</td>
+                <td class="category">VLSI / Embedded</td>
+                <td>Quantitative computer architecture (Hennessy & Patterson). Pipelining, caches, memory hierarchy, performance analysis. Prerequisite often Digital Logic with Verilog.</td>
+                <td>Perfect theoretical companion to the single-cycle CPU, pipelining (SVH 06), FIFO/flow-control (SVH 07-08 with valid/ready and credit counters), and multi-CPU RR arbiter exercises (SVH 09_05). Reinforces microarchitectural concepts with industry depth; the RR arbiter and shared-memory cluster illustrate fairness and multi-core resource sharing.</td>
+                <td>Provides architectural context for more advanced student projects that extend BGM labs into simple processors, pipelined arithmetic units with credit-based flow control, or multi-core systems driving graphics/audio.</td>
+            </tr>
+            <tr>
+                <td>Embedded System Hardware Architectures, Introduction</td>
+                <td>EMBD.X415</td>
+                <td class="category">Embedded / FPGA</td>
+                <td>Introduction to embedded hardware architectures, interfaces, and system design. Foundation for both Embedded Systems and VLSI programs.</td>
+                <td>Helps understand the system context (buses, memory, I/O) around the microarchitectural blocks built in the homework.</td>
+                <td>Strong match for BGM’s board-level interfaces (keys, LEDs, 7-segment, VGA/LCD, microphone, audio DAC, UART, GPIO). Course explains the architectural principles behind those peripherals.</td>
+            </tr>
+            <tr>
+                <td>Embedded Firmware Essentials</td>
+                <td>EMBD.X403</td>
+                <td class="category">Embedded Programming</td>
+                <td>Firmware development in C for embedded systems: architecture, memory management, I/O, bring-up techniques.</td>
+                <td>Indirect — firmware runs on the CPUs designed or studied via the homework exercises.</td>
+                <td>Relevant when BGM labs are extended with soft-core processors or when interfacing FPGA fabric with embedded processors (Zynq-style).</td>
+            </tr>
+            <tr>
+                <td>IO Concepts and Protocols: PCI Express and Ethernet</td>
+                <td>EMBD.X406</td>
+                <td class="category">Embedded / VLSI</td>
+                <td>High-speed I/O protocols including PCIe and Ethernet. Decoding and design concepts for interfaces.</td>
+                <td>Advanced interface knowledge that builds directly on SVH 08_flow_control exercises (valid/ready handshakes, credit counters, gearboxes). These are the fundamental building blocks of AXI-Stream and similar protocols used in high-speed links and SoC interconnects.</td>
+                <td>Extends the simple UART/GPIO interfaces in BGM to professional high-speed protocols that can be prototyped on FPGA boards; BGM credit-counter pipeline labs provide a practical starting point for streaming interfaces.</td>
+            </tr>
+            <tr>
+                <td>High Speed Interface Techniques</td>
+                <td>VLSI.X405</td>
+                <td class="category">VLSI / Embedded</td>
+                <td>Techniques for high-speed digital interfaces, signal integrity considerations, and design practices.</td>
+                <td>Complements flow control and FIFO topics; useful for understanding timing and reliability of interfaces around homework designs.</td>
+                <td>Applies to optimizing display and audio interfaces in BGM labs for higher performance or longer cables.</td>
+            </tr>
+            <tr>
+                <td>Comprehensive Signal and Power Integrity for High-Speed Digital Systems</td>
+                <td>EMBD.X400</td>
+                <td class="category">Embedded / VLSI</td>
+                <td>Signal integrity, power integrity, PDN design, jitter, EMC for high-speed digital systems.</td>
+                <td>Advanced physical understanding that affects high-performance implementations of homework designs (especially pipelined and high-frequency).</td>
+                <td>Practical for debugging and optimizing real FPGA board designs in BGM (ground bounce, power distribution, high-speed display/audio signals).</td>
+            </tr>
+            <tr>
+                <td>Analog IC Design, Introduction</td>
+                <td>VLSI.X401</td>
+                <td class="category">VLSI</td>
+                <td>Introduction to analog integrated circuit design techniques.</td>
+                <td>Less direct; more relevant if mixing analog blocks with digital designs from the homework.</td>
+                <td>Indirect connection via audio DACs and microphone interfaces used in BGM music labs.</td>
+            </tr>
+            <tr>
+                <td>Practical Design and Implementation of VLSI Memory Devices</td>
+                <td>VLSI.X417</td>
+                <td class="category">VLSI</td>
+                <td>Design and implementation of memory devices in VLSI (SRAM, etc.).</td>
+                <td>Directly supports the cache and memory hierarchy exercises in the homework.</td>
+                <td>Relevant when implementing on-chip memories or frame buffers for graphics labs in BGM.</td>
+            </tr>
+            <tr>
+                <td>Real-Time Embedded Systems Programming, Introduction</td>
+                <td>EMBD.X410</td>
+                <td class="category">Embedded Programming</td>
+                <td>Real-time systems programming concepts and techniques for embedded devices with timing deadlines.</td>
+                <td>Applies to software that would run on or control hardware designed with the skills from the homework.</td>
+                <td>Useful for software co-design when extending BGM labs with soft processors or external MCUs controlling graphics/music.</td>
+            </tr>
+            <tr>
+                <td>Embedded Linux Design and Programming</td>
+                <td>EMBD.X423 / LINX.X409</td>
+                <td class="category">Embedded Programming</td>
+                <td>Embedded Linux system design, kernel, drivers, and programming.</td>
+                <td>Indirect system-level skill that pairs with hardware designed or verified using SystemVerilog techniques.</td>
+                <td>Relevant for Zynq or similar SoC FPGA boards supported in BGM, where Linux runs on the processing system alongside FPGA fabric.</td>
+            </tr>
+        </tbody>
+    </table>
+
+    <h2>How Specific BGM and SVH Exercises Fit into the UCSC SV Curriculum</h2>
+    <p>The advanced microarchitectural exercises in <strong>systemverilog-homework</strong> (SVH sections 06_pipelining, 07_fifo, 08_flow_control, 09_single_cycle_cpu) and corresponding labs in <strong>basics-graphics-music</strong> (BGM microarchitecture pipelines with credit counters, CPU-related content including round-robin arbitration) map particularly well onto several UCSC Silicon Valley Extension courses. These exercises go beyond basic language constructs into industry-relevant techniques used in high-performance RTL, interconnects, and multi-core systems.</p>
+
+    <h3>Pipelining Exercises</h3>
+    <ul>
+        <li><strong>SVH 06_pipelining</strong> and BGM pipeline labs (e.g., power-of-5 pipelines, multi-stage arithmetic pipelines): Cover back-to-back throughput, latency calculation, pipeline registers, and balancing stages.</li>
+        <li><strong>Fit into UCSC:</strong> Strongly supports <em>Digital Logic Design Using Verilog</em> (sequential modeling foundation) and especially <em>High-Performance Computer Architecture</em> (quantitative analysis of pipeline throughput, hazards, and performance). Also relevant for <em>Timing Closure in Silicon IC Design</em> when students later synthesize these for STA and ECO practice. Verification courses (SV Assertions, Advanced OOP Testbench, UVM) provide ideal DUTs for checking pipeline correctness under randomization and coverage.</li>
+    </ul>
+
+    <h3>FIFO, Valid/Ready Protocol, and Credit Counters</h3>
+    <ul>
+        <li><strong>SVH 07_fifo and 08_flow_control</strong>: Implement synchronous FIFOs, valid/ready handshakes (AXI-Stream style), gearboxes, token handling, and credit-based flow control (using FIFO + credit counter to avoid combinational ready paths while maintaining back-to-back performance).</li>
+        <li><strong>BGM examples</strong>: Explicit labs such as <code>4_3_4_pow_5_pipelined_with_credit_counter</code> demonstrate converting a valid-only pipeline into a full valid/ready design with credit counters and output FIFO.</li>
+        <li><strong>Fit into UCSC:</strong> Core material for <em>IO Concepts and Protocols: PCI Express and Ethernet</em> and <em>High Speed Interface Techniques</em> — valid/ready is the foundation of modern streaming interfaces (AXI-Stream, AXI4, etc.). Also excellent practice for <em>Advanced Verification with SystemVerilog OOP Testbench</em> and UVM (building drivers/monitors/scoreboards for handshake protocols). <em>Practical Design with Xilinx FPGAs</em> benefits from implementing these on real boards to observe timing and resource usage. Physical design and timing courses can use these blocks to study critical paths introduced by flow-control logic.</li>
+    </ul>
+
+    <h3>Round-Robin (RR) Threads / Arbiter in CPU Section</h3>
+    <ul>
+        <li><strong>SVH 09_single_cycle_cpu / 09_05_three_cpus_sharing_instr_memory</strong>: Includes a round-robin arbiter (<code>round_robin_arbiter_8.sv</code>) used so multiple CPU cores fairly share a single instruction memory. Students implement a multi-core cluster with arbitration.</li>
+        <li><strong>Fit into UCSC:</strong> Directly supports <em>High-Performance Computer Architecture</em> (multi-core systems, shared resources, fairness/starvation avoidance, arbitration). Also relevant to <em>Embedded System Hardware Architectures, Introduction</em> (shared bus/memory architectures). Verification courses are ideal for proving fairness properties of the arbiter with assertions or constrained-random testing. Can be extended in FPGA courses for multi-soft-core experiments on boards supported by BGM.</li>
+    </ul>
+
+    <p>These exercises serve as practical, self-checking (or FPGA-synthesizable) counterparts to the theoretical and tool-oriented material in the UCSC certificate programs. Students can use the SVH testbenches for rapid functional verification and then retarget the same RTL to BGM board environments or commercial/open-source ASIC flows taught in the VLSI physical design courses.</p>
+
+    <p class="note">
+        <strong>Notes:</strong><br>
+        • Prepared by Grok 4.7 Expert using prompts by Yuri Panchul.<br>
+        • Course offerings, schedules, and exact content can change. Always check the official UCSC Silicon Valley Extension site (ucsc-extension.edu) for current availability, prerequisites, and syllabi.<br>
+        • The two repositories are excellent complementary practice resources: systemverilog-homework for structured language and microarchitecture exercises with automated checking; basics-graphics-music for hands-on FPGA synthesis, board bring-up, and visual/audio feedback.<br>
+        • Many courses form natural sequences (e.g., Digital Logic → SV Assertions → Advanced OOP TB → UVM; or Digital Logic → Practical Xilinx FPGAs → Physical Design).<br>
+        • Sources include official UCSC Extension program pages, course descriptions, and the public GitHub repositories by Yuri Panchul.
+    </p>
+</body>
+</html>
