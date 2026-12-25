@@ -35,8 +35,86 @@ if { [file exists $filename] == 1} {
   close $fp
 }
 
+# The library: the files of labs/common and peripherals that
+# 07_synthesize_for_asic.bash copies into src and lists in
+# library_files.txt, except those the lab replaces with its own
+
+set library {}
+set filename $::env(DESIGN_DIR)/library_files.txt
+
+if { [file exists $filename] == 1} {
+  set fp [open $filename r]
+
+  foreach line [split [read $fp] "\n"] {
+    if { [regexp {\.s?v$} $line] } {
+      lappend library $::env(DESIGN_DIR)/src/$line
+    }
+  }
+
+  close $fp
+}
+
+# The text of a file without its comments
+
+proc text_without_comments { f } {
+  set fp [open $f r]
+  set text [read $fp]
+  close $fp
+
+  regsub -all {/\*.*?\*/} $text " " text
+  regsub -all {//[^\n]*}  $text " " text
+  return $text
+}
+
+# The files of the library that the lab uses: those that define a module
+# the lab instantiates, or a package it names, directly or through other
+# files of the library. The lint then does not warn about the others.
+
+set used ""
+
+foreach f [glob $::env(DESIGN_DIR)/src/*.{v,vh,sv,svh}] {
+  if { [lsearch -exact $library $f] < 0} {
+    append used [text_without_comments $f]
+  }
+}
+
+set needed {}
+set found  1
+
+while { $found } {
+  set found 0
+
+  foreach f $library {
+    if { [lsearch -exact $needed $f] >= 0} {
+      continue
+    }
+
+    set text [text_without_comments $f]
+
+    foreach {- name} [regexp -all -inline \
+        {\m(?:module|package)\s+(?:(?:automatic|static)\s+)?([A-Za-z_]\w*)} \
+        $text] {
+
+      # The name, then "::" or an instance: "#" of the parameters,
+      # or the name of the instance and "(" of its ports
+
+      set use [format {\m%s\M\s*(?:::|#|[A-Za-z_]\w*\s*(?:\[[^]]*\]\s*)*\()} \
+          $name]
+
+      if { [regexp $use $used] } {
+        lappend needed $f
+        append  used $text
+        set found 1
+        break
+      }
+    }
+  }
+}
+
 foreach f [lsort [glob $::env(DESIGN_DIR)/src/*.{v,sv}]] {
-  if { [lsearch -exact $files $f] < 0} {
+  if {    [lsearch -exact $files  $f] < 0
+       && (   [lsearch -exact $library $f] < 0
+           || [lsearch -exact $needed  $f] >= 0) } {
     lappend files $f
   }
 }

@@ -256,6 +256,12 @@ copies it too, and `config.tcl` passes the files it lists to LibreLane first, in
 without `tb.sv`, so that a package comes before the files that use it. The other files follow in
 sorted order, as the simulation of a lab without the list reads them.
 
+The script also copies the `.sv` and `.svh` files of `labs/common` and `peripherals`, which the
+simulation and the FPGA synthesis read as well, except those that a file of the lab with the same
+name replaces, and lists them in `library_files.txt`. Of these `.sv` files, `config.tcl` passes to
+LibreLane only those that define a module the lab instantiates or a package it names, directly or
+through other such files, so that the lint does not warn about the files the lab does not use.
+
 ## Waiving problems of the synthesis checks
 
 After synthesis, LibreLane stops the flow on problems such as wires without a driver, logic loops

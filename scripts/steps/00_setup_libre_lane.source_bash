@@ -1152,7 +1152,7 @@ librelane_copy_reports ()
 
 librelane_synthesize_for_asic ()
 {
-    local design_dir=$librelane_design_dir f run_dir run_tag status=0 problems
+    local design_dir=$librelane_design_dir f name run_dir run_tag status=0 problems
 
     # The reports go to the lab's run directory, the current one
     local reports_dir=$PWD/asic_reports
@@ -1167,6 +1167,7 @@ librelane_synthesize_for_asic ()
     # :? stops the script if design_dir is empty, instead of removing from /
     rm -rf "${design_dir:?}"/*.tcl                \
            "${design_dir:?}/sv_file_list.f"       \
+           "${design_dir:?}/library_files.txt"    \
            "${design_dir:?}/src"/*.{v,vh,sv,svh}  \
            "${design_dir:?}/src"/*.hex
 
@@ -1202,16 +1203,6 @@ librelane_synthesize_for_asic ()
         cp "$script_dir/asic/asic_top.sv" "$design_dir/src"
     fi
 
-    # As in the simulation and the FPGA synthesis, the lab can use the
-    # modules and include files of labs/common and peripherals. The files
-    # of the lab, copied after them, replace the files of the same name.
-
-    $find_to_run "$lab_dir/common" "$peripheral_dir"  \
-        -maxdepth 1 -type f                           \
-        \( -name '*.sv' -o -name '*.svh' \)           \
-        -print                                        \
-        | xargs -I % cp -f % "$design_dir/src"
-
     $find_to_run ..                             \
            -type d -name run -prune             \
         -o -type f                              \
@@ -1224,6 +1215,24 @@ librelane_synthesize_for_asic ()
         \)                                      \
         -print                                  \
         | xargs -I % cp -f % "$design_dir/src"
+
+    # As in the simulation and the FPGA synthesis, the lab can use the
+    # modules and include files of labs/common and peripherals. A file
+    # of the lab replaces the one of the same name. library_files.txt
+    # lists the files copied from there, and config.tcl reads only those
+    # of them that the lab uses.
+
+    for f in "$lab_dir/common"/*.{sv,svh} "$peripheral_dir"/*.{sv,svh}
+    do
+        # ##*/ removes the longest prefix ending with /, leaving the file name
+        name=${f##*/}
+
+        if [ -f "$f" ] && ! [ -f "$design_dir/src/$name" ]
+        then
+            cp "$f" "$design_dir/src"
+            printf '%s\n' "$name" >> "$design_dir/library_files.txt"
+        fi
+    done
 
     #-------------------------------------------------------------------------
 
