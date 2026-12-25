@@ -247,6 +247,13 @@ The simulation and the FPGA synthesis read this file as well, as they read the o
 files of the lab, but do not use the module, since their top modules are `tb` and
 `board_specific_top`.
 
+## The clock period
+
+The timing checks use the clock frequency that the design assumes: `config.tcl` takes the
+parameter `clk_mhz` of `asic_top`, which it passes to `lab_top`, and sets the clock period,
+`CLOCK_PERIOD`, to 1000 / `clk_mhz` ns, 20 ns for the default 50 MHz. A lab can set another
+`CLOCK_PERIOD` in its `asic_config.tcl`.
+
 ## The order of the source files
 
 `07_synthesize_for_asic.bash` copies the sources of the lab, its subdirectories included, into one

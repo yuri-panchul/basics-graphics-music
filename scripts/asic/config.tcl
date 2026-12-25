@@ -119,6 +119,17 @@ set ::env(VERILOG_FILES) $files
 
 set ::env(CLOCK_PORT) "clk"
 
+# The clock period of the timing checks, in ns, from the clock frequency
+# in MHz that the design assumes: the parameter clk_mhz of asic_top,
+# which it passes to lab_top, or 50 if asic_top.sv does not set it
+
+set clk_mhz 50
+
+regexp {\mclk_mhz\s*=\s*([0-9]+(?:\.[0-9]+)?)} \
+    [text_without_comments $::env(DESIGN_DIR)/src/asic_top.sv] -> clk_mhz
+
+set ::env(CLOCK_PERIOD) [format %g [expr { 1000.0 / $clk_mhz }]]
+
 # Slang reads the whole SystemVerilog language, unlike the built-in front end
 # of Yosys
 
@@ -135,13 +146,15 @@ set ::env(SLANG_ARGUMENTS) "--best-effort-hierarchy"
 set ::env(FP_SIZING) "absolute"
 set ::env(DIE_AREA) {0 0 500 500}
 
-set filename $::env(DESIGN_DIR)/$::env(PDK)_$::env(STD_CELL_LIBRARY)_config.tcl
+# At most 6 loads for each driver, instead of the 10 of sky130, and a
+# placement density of 45%, instead of the utilization of the core plus
+# 10%, which is under 20% for the labs. Without these two settings, the
+# labs had many more max slew violations after routing.
+
+set ::env(MAX_FANOUT_CONSTRAINT) 6
+set ::env(PL_TARGET_DENSITY_PCT) 45
 
 set ::env(ERROR_ON_LINTER_WARNINGS) 0
-
-if { [file exists $filename] == 1} {
-  source $filename
-}
 
 # The lab's own settings, such as a smaller die, override the ones above,
 # see "The die size" in docs/LibreLane.md
