@@ -843,6 +843,22 @@ librelane_area_summary ()
 
 #-----------------------------------------------------------------------------
 
+librelane_logic_depth ()
+{
+    local -a command=(openroad -exit -no_splash -no_init -python
+                      "$script_dir/asic/logic_depth.py" "$1" "$2")
+
+    case "${librelane_runner-}" in
+        path     ) "${command[@]}"                          ;;
+        appimage ) "$librelane_appimage" "${command[@]}"    ;;
+        bwrap    ) librelane_run_with_bwrap "${command[@]}" ;;
+
+        *) return 1 ;;
+    esac
+}
+
+#-----------------------------------------------------------------------------
+
 librelane_report_summary ()
 {
     local run_dir=$1 reports_dir=$2 status=$3 f name text step total kept
@@ -930,18 +946,35 @@ librelane_report_summary ()
         librelane_timing "$reports_dir/timing_summary.rpt" "after routing"
     fi
 
+    if [ -f "$reports_dir/logic_depth.rpt" ]
+    then
+        printf "\n"
+
+        awk '/^Deepest path:/ { sub(/^Deepest path: */, "")
+                                printf "%-25s %s\n", "Logic depth:", $0 }'  \
+            "$reports_dir/logic_depth.rpt"
+    fi
+
     if [ -f "$run_dir/final/metrics.json" ]
     then
         printf "\n"
         librelane_area_summary "$run_dir/final/metrics.json"
     fi
 
+    # LibreLane marks the results with the symbols U+2705 and U+10102,
+    # which many terminal fonts lack, so the summary keeps only the ASCII
+    # text. With LC_ALL=C, awk sees each of their bytes as a character
+    # outside the range from the space to the tilde.
+
     if [ -f "$reports_dir/manufacturability.rpt" ]
     then
         printf "\n"
 
-        awk '/^\* /          { name = substr($0, 3); next }
-             name != "" && NF { printf "%-25s %s\n", name ":", $0; name = "" }'  \
+        LC_ALL=C awk                                                    \
+            '/^\* /          { name = substr($0, 3); next }
+             name != "" && NF { gsub(/[^ -~]/, ""); sub(/ +$/, "")
+                                printf "%-25s %s\n", name ":", $0
+                                name = "" }'                           \
             "$reports_dir/manufacturability.rpt"
     fi
 
@@ -962,6 +995,7 @@ librelane_report_summary ()
             synthesis_checks_*       ) text="undriven wires, logic loops and so on"     ;;
             latches.rpt              ) text="the latches Yosys inferred"                ;;
             area_after_synthesis.rpt ) text="the cells and their area after synthesis"  ;;
+            logic_depth.rpt          ) text="the logic depth of the timing paths"       ;;
             timing_before_layout_*   ) text="timing before placement"                   ;;
             timing_*                 ) text="timing after routing"                      ;;
             area.txt                 ) text="the areas and cell counts after routing"   ;;
@@ -1076,6 +1110,16 @@ librelane_copy_reports ()
 
     step=$(librelane_step_dir "$run_dir" misc-reportmanufacturability)
     librelane_copy_report "$step/manufacturability.rpt" "$reports_dir/manufacturability.rpt"
+
+    # LibreLane does not report the logic depth, so OpenROAD reports it
+    # from the final layout, see scripts/asic/logic_depth.py
+
+    if [ -d "$run_dir/final/odb" ]
+    then
+        librelane_logic_depth "$run_dir" "$reports_dir/logic_depth.rpt"  \
+            > /dev/null 2>&1                                             \
+            || warning "OpenROAD could not report the logic depth"
+    fi
 
     librelane_report_summary "$run_dir" "$reports_dir" "$status"  \
         > "$reports_dir/summary.txt"

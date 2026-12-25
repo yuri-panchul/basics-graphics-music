@@ -148,7 +148,8 @@ flow stops with an error, with the reports the run has made by then:
 
 * `summary.txt` gives the result at a glance: where the flow stopped and why, the numbers of lint
   and synthesis errors and warnings, the worst slacks and violations before placement and after
-  routing, the areas, and the antenna, LVS and DRC results. It ends with a list of the files.
+  routing, the deepest logic path, the areas, and the antenna, LVS and DRC results. It ends with
+  a list of the files.
 * `lint_messages.txt` has the Verilator errors and the warnings about the lab's sources, without
   the warnings about LibreLane's models of the standard cells. `synthesis_messages.txt` has the
   Yosys errors and warnings, and `synthesis_checks_*.rpt` the problems that stop the flow after
@@ -157,6 +158,10 @@ flow stops with an error, with the reports the run has made by then:
   `timing_setup_paths_<corner>.rpt` and `timing_hold_paths_<corner>.rpt` the critical paths of
   the corners with the worst setup and the worst hold slack. The `timing_before_layout_*` files
   are the same before placement.
+* `logic_depth.rpt` has the logic depth of the timing paths after routing: the deepest path, with
+  and without the buffers and inverters, and histograms of the number of the timing endpoints by
+  their depth. LibreLane does not report it, so the script runs OpenROAD's
+  `report_logic_depth_histogram` on the final layout, see `scripts/asic/logic_depth.py`.
 * `area_after_synthesis.rpt` has the cells and their area after synthesis, and `area.txt` the
   areas and the cell counts after routing. `metrics.json` has all the metrics of the run.
 * `error.log`, `warning.log` and `flow.log` are the messages of the whole run.
