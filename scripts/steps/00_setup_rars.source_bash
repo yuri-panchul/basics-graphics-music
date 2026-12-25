@@ -80,6 +80,13 @@ rars_assembly ()
 
     local prog_name prog_basename
 
+    # 00_setup.source_bash sets up RARS only for a lab with program.s.
+    # The .s files of the other labs, such as the ones in program/ of the
+    # YRV labs, are for the GCC toolchain. ${rars_cmd-} is empty when
+    # rars_cmd is not set, instead of an error under set -u.
+
+    [ -n "${rars_cmd-}" ] || return 0
+
     # translate every *.s file to a *.hex file,
     # skipping directories that contain a 'no_sources_in_this_dir' marker file
 
