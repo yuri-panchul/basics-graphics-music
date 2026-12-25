@@ -15,9 +15,11 @@ module melody_memory #(
 
     `include "music_imperial_march.svh"
 
+    // quant_cnt_ff, the pointer to the current row of the table,
+    // is declared in the .svh, before the table uses it
+
     logic          [$clog2(TPB)-1:0] tick_cnt_ff;
     logic                      [3:0] bit_cnt_ff;
-    logic [$clog2(MEMORY_DEPTH)-1:0] quant_cnt_ff;
 
     logic [3:0] bits_to_switch;
 

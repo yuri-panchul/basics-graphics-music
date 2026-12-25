@@ -9,6 +9,7 @@ module cmos_8_16bit(
 );
 reg[7:0] pdata_i_d0;
 reg x_cnt;
+reg de_d1,de_d2;
 always@(posedge pclk)
 begin
 	pdata_i_d0 <= pdata_i;
@@ -33,7 +34,6 @@ begin
 		de_o <= 1'b0;
 end
 
-reg de_d1,de_d2;
 always@(posedge pclk)begin 
 	de_d1 <= de_i;
 	de_d2 <= de_d1;

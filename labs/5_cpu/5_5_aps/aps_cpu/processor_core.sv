@@ -104,6 +104,7 @@ always_comb begin
     OP_A_RS1    : a_i = read_data1_o;
     OP_A_CURR_PC: a_i = PC;
     OP_A_ZERO   : a_i = 32'd0;
+    default     : a_i = 'x;
   endcase
 end
 
@@ -114,6 +115,7 @@ always_comb begin
     OP_B_IMM_U  : b_i = imm_U;
     OP_B_IMM_S  : b_i = imm_S;
     OP_B_INCR   : b_i = 32'd4;
+    default     : b_i = 'x;
   endcase
 end
 //=====================================================
@@ -136,6 +138,7 @@ always_comb begin
     WB_EX_RESULT: write_data_i = result_o;
     WB_LSU_DATA : write_data_i = mem_rd_i;
     WB_CSR_DATA : write_data_i = csr_wd;
+    default     : write_data_i = 'x;
   endcase
 end
 //=====================================================

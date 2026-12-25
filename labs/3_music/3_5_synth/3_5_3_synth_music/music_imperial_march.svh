@@ -1,5 +1,9 @@
 localparam   MEMORY_DEPTH = 28;
 
+// The pointer to the current row of the table, counted in melody_memory.sv
+
+logic [$clog2(MEMORY_DEPTH)-1:0] quant_cnt_ff;
+
 logic [10:0] melody_rom;
 
 // Notes (from 0 to 11) C, Cd, D, Dd, E, F, Fd, G, Gd, A, Ad, B
