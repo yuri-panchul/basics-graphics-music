@@ -177,7 +177,8 @@ Each run of `07_synthesize_for_asic.bash` also makes a new directory
   counts, timing, power and the DRC and LVS checks.
 * One numbered directory per step, with its logs and reports. For example,
   `06-yosys-synthesis` has the synthesized netlist, `55-openroad-stapostpnr/summary.rpt` the
-  timing after routing, and `59-klayout-render/asic_top.png` a picture of the layout.
+  timing after routing, and `59-klayout-render/asic_top.png` a picture of the layout,
+  named after the top module of the chip.
   The numbers can change between LibreLane versions.
 * `flow.log` has the messages of the whole run; `warning.log` and `error.log` have the warnings
   and the errors.
@@ -233,6 +234,20 @@ passes, the numbers of the errors and warnings of the lint and of slang, and the
 each lab that fails. The messages of each check are in the lab's `run/check_sources.log`. All the
 labs take about 7 minutes on a 4-core computer.
 
+## The top module of the chip
+
+By default, the top module of the chip is `asic_top` from `scripts/asic/asic_top.sv`. It has
+the parameters and ports of `lab_top`, so every port of `lab_top` is a pin of the chip, with 8
+GPIO pins, `w_gpio = 8`. A lab can have its own top module instead: a file
+`lab_specific_asic_top.sv` next to the lab's scripts, with a module of the same name,
+`lab_specific_asic_top`. The script then synthesizes it and does not use `asic_top.sv`. For
+example, the top module of a lab that uses only one key and the LEDs can give the chip only
+these pins.
+
+The simulation and the FPGA synthesis read this file as well, as they read the other `.sv`
+files of the lab, but do not use the module, since their top modules are `tb` and
+`board_specific_top`.
+
 ## The order of the source files
 
 `07_synthesize_for_asic.bash` copies the sources of the lab, its subdirectories included, into one
@@ -262,9 +277,9 @@ as a fixed string. Empty lines and lines that start with `#` are ignored. For ex
 led [7] is used but has no driver
 ```
 
-Leave out the hierarchical name of the wire, such as `asic_top.\i_lab_top.` in
-`Wire asic_top.\i_lab_top.led [7] is used but has no driver`: it depends on the front end of
-Yosys and on the parameters of the modules.
+Leave out the hierarchical name of the wire, such as `lab_top$asic_top.i_lab_top.\` in
+`Wire lab_top$asic_top.i_lab_top.\led [7] is used but has no driver`: it depends on the front
+end of Yosys and on the parameters of the modules.
 
 ## If the AppImage cannot start
 
@@ -350,12 +365,14 @@ also describes Nix, the best option for regular use, and Docker. Any installatio
 
 ## Known limitations
 
-* `asic_top.sv` in `scripts/asic` connects the clock, reset, keys, switches, LEDs and the
-  seven-segment display. It ties the inputs `x`, `y` and `mic` of `lab_top` to 0 and `uart_rx`
-  to 1, and leaves the graphics, sound and UART outputs and the GPIO unconnected, so the logic
-  that only drives them is removed and such labs produce an almost empty chip.
 * The flow reads the sources with slang (`USE_SLANG` in `scripts/asic/config.tcl`), which
-  reads the whole SystemVerilog language and lets the synthesis checks see the design across
-  the modules. It is stricter than the built-in front end of Yosys: for example, it rejects an
-  identifier used before its declaration and an index outside a vector, such as `gpio [1]` when
-  `asic_top.sv` gives `lab_top` no GPIO.
+  reads the whole SystemVerilog language. It is stricter than the built-in front end of Yosys:
+  for example, it rejects an identifier used before its declaration and an index outside a
+  vector, such as `gpio [38]` when `asic_top.sv` gives `lab_top` 8 GPIO bits.
+* By default, slang puts all the modules into one, and it cannot do it with a connection of
+  `inout` ports, such as `gpio` of `lab_top` in `asic_top.sv`
+  ([yosys-slang issue #143](https://github.com/povik/yosys-slang/issues/143)). So the flow
+  passes slang `--best-effort-hierarchy` (`SLANG_ARGUMENTS` in `scripts/asic/config.tcl`):
+  slang keeps the modules, and Yosys puts them into one later in the synthesis. The first
+  synthesis checks, "Checks before mapping" in `summary.txt`, come before that and see each
+  module on its own.

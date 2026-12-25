@@ -5,7 +5,7 @@
 # LibreLane ties them to 0.
 #
 # The lines leave out the hierarchical name of the wire, such as
-# asic_top.\i_lab_top., which depends on the front end of Yosys.
+# lab_top$asic_top.i_lab_top.\, which depends on the front end of Yosys.
 
 led [2] is used but has no driver
 led [3] is used but has no driver

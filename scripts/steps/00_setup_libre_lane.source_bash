@@ -1192,7 +1192,15 @@ librelane_synthesize_for_asic ()
 
     #-------------------------------------------------------------------------
 
-    cp "$script_dir/asic/asic_top.sv" "$design_dir/src"
+    # A lab can have its own top module of the chip, lab_specific_asic_top
+    # in lab_specific_asic_top.sv, which the search below copies with the
+    # other sources of the lab. Otherwise the chip gets the default
+    # asic_top.sv. config.tcl names the top module of the run.
+
+    if ! [ -f ../lab_specific_asic_top.sv ]
+    then
+        cp "$script_dir/asic/asic_top.sv" "$design_dir/src"
+    fi
 
     # config.svh includes define_gowin_or_nothing.svh from the peripherals
     cp -f "$peripheral_dir/define_gowin_or_nothing.svh" "$design_dir/src"

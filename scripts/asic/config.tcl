@@ -1,6 +1,13 @@
 # User config
 
-set ::env(DESIGN_NAME) asic_top
+# The top module of the chip: lab_specific_asic_top if the lab has its own
+# lab_specific_asic_top.sv, otherwise asic_top from the default asic_top.sv
+
+if { [file exists $::env(DESIGN_DIR)/src/lab_specific_asic_top.sv] } {
+  set ::env(DESIGN_NAME) lab_specific_asic_top
+} else {
+  set ::env(DESIGN_NAME) asic_top
+}
 
 # The sources: first the files of the lab's sv_file_list.f in its order, as the
 # simulation reads them, so that packages come before their users. Then the
@@ -39,9 +46,17 @@ set ::env(VERILOG_FILES) $files
 set ::env(CLOCK_PORT) "clk"
 
 # Slang reads the whole SystemVerilog language, unlike the built-in front end
-# of Yosys, and the synthesis checks then see the design across the modules
+# of Yosys
 
 set ::env(USE_SLANG) 1
+
+# By default, slang puts all the modules into one, and it cannot do it
+# with a connection of inout ports, such as gpio of lab_top in asic_top.sv,
+# see yosys-slang issue #143. With this option, slang keeps the modules
+# where it can, and Yosys puts them into one later in the synthesis,
+# after the first checks, which see each module on its own.
+
+set ::env(SLANG_ARGUMENTS) "--best-effort-hierarchy"
 
 set ::env(FP_SIZING) "absolute"
 set ::env(DIE_AREA) {0 0 500 500}
