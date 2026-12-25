@@ -152,7 +152,7 @@ flow stops with an error, with the reports the run has made by then:
   a list of the files.
 * `lint_messages.txt` has the Verilator errors and the warnings about the lab's sources, without
   the warnings about LibreLane's models of the standard cells. `synthesis_messages.txt` has the
-  Yosys errors and warnings, and `synthesis_checks_*.rpt` the problems that stop the flow after
+  errors and warnings of slang and Yosys, and `synthesis_checks_*.rpt` the problems that stop the flow after
   synthesis, such as wires without a driver.
 * `timing_summary.rpt` has the timing after routing for every corner, and
   `timing_setup_paths_<corner>.rpt` and `timing_hold_paths_<corner>.rpt` the critical paths of
@@ -207,6 +207,31 @@ area at least about three times the area of the cells in `run/asic_reports/area_
 It must also leave room for the power grid: on 40 µm × 40 µm, the flow stops in
 `OpenROAD.GeneratePDN` with `PDN-0185 Insufficient width ... to add straps`, because the first
 power straps of sky130 are about 16 µm inside the core.
+
+## Checking the sources only
+
+To check the sources of a lab for syntax errors and similar problems without the whole flow, run:
+
+```bash
+ASIC_LINT_ONLY=1 ./07_synthesize_for_asic.bash
+```
+
+The script prepares the sources as for a whole run, and LibreLane stops after the Verilator lint
+and the slang front end of Yosys, steps 1–5, in about 10 seconds. `run/asic_reports` gets
+`lint_messages.txt`, `synthesis_messages.txt` and `summary.txt`. Each such run replaces the
+previous one, `librelane_designs/<lab>/runs/LINT`.
+
+To check every lab of the repository, or the labs under the given directories:
+
+```bash
+scripts/asic/check_all_labs.bash
+scripts/asic/check_all_labs.bash labs/1_basics labs/2_graphics
+```
+
+The script checks three labs at a time, `JOBS` changes it, and prints a table: whether each lab
+passes, the numbers of the errors and warnings of the lint and of slang, and the first error of
+each lab that fails. The messages of each check are in the lab's `run/check_sources.log`. All the
+labs take about 7 minutes on a 4-core computer.
 
 ## The order of the source files
 
