@@ -111,9 +111,6 @@ module yrv_mcu
   output sd_ready;
 `endif
 
-assign byte_cnt_res = byte_cnt;
-assign current_addr_sector_res = adr ;
-assign byte_available_res = byte_available;
   /*****************************************************************************************/
   /* signal declarations                                                                   */
   /*****************************************************************************************/
@@ -222,7 +219,6 @@ assign sd_status = state;
 wire [22:0] current_addr_sector = mem_addr[31:9]; 
 reg  [22:0] cached_sector_tag; 
 reg  [9:0] byte_cnt;
-reg  [7:0] dout;
 
     reg rd = 0;
     reg wr = 0;
@@ -234,10 +230,13 @@ reg  [7:0] dout;
     reg [31:0] adr;
     reg [2:0] test_state; 
 
+assign byte_cnt_res = byte_cnt;
+assign current_addr_sector_res = adr ;
+assign byte_available_res = byte_available;
+
 
 // Условие хита
 wire hit = (current_addr_sector == cached_sector_tag);
-wire byte_available;
 wire card_ready;
 wire reset = ~ resetb;
 reg [2:0]clkcounter = 0;
@@ -426,7 +425,7 @@ sd_controller sdcont(.cs(sd_cs), .mosi(sd_mosi), .miso(sd_miso),
         if(uart_byte_valid && (~port7_reg[8]) )
           port7_reg <= port7_dat;
         else if (port76_dec)
-          port7_reg[8] = 1'b0;
+          port7_reg[8] <= 1'b0;
 
   end
   

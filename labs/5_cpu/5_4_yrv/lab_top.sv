@@ -145,6 +145,9 @@ module lab_top
 
          `ifdef ALTERA_RESERVED_QIS
              global i_global (.in (muxed_clk_raw), .out (muxed_clk));
+         `elsif __librelane__
+             // An ASIC has no BUFG of an FPGA
+             assign muxed_clk = muxed_clk_raw;
          `else
              BUFG   i_bufg   (.I  (muxed_clk_raw), .O   (muxed_clk));
          `endif

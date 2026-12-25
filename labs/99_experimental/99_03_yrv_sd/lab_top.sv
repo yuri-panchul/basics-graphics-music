@@ -108,7 +108,6 @@ module lab_top
     // Slow clock button / switch
 
     wire slow_clk_mode = key[0];
-    assign led[0] = muxed_clk;
 
 
     //--------------------------------------------------------------------------
@@ -132,10 +131,15 @@ module lab_top
     `else
          `ifdef INTEL_VERSION
              global i_global (.in (muxed_clk_raw), .out (muxed_clk));
-        `else
+         `elsif __librelane__
+             // An ASIC has no BUFG of an FPGA
+             assign muxed_clk = muxed_clk_raw;
+         `else
              BUFG i_global (.I (muxed_clk_raw), .O (muxed_clk));
          `endif
     `endif
+
+    assign led[0] = muxed_clk;
 
     //--------------------------------------------------------------------------
     // MCU inputs
@@ -163,6 +167,8 @@ module lab_top
     // Auxiliary UART receive pin
     wire uart_led;
 wire  [9:0] byte_cnt_res;
+wire [22:0] current_addr_sector_res;
+wire        byte_available_res;
 
 
     uart_sw i_uart_sw
@@ -227,8 +233,6 @@ wire  [9:0] byte_cnt_res;
     wire [7:0] digit_from_show_mode;
 
     logic [15:0] display_number;
-  wire [22:0] current_addr_sector_res;
-  wire byte_available_res;
 
 
 
