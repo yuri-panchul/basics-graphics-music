@@ -1,8 +1,6 @@
 `ifndef CONFIG_SVH
 `define CONFIG_SVH
 
-`timescale 1 ns / 1 ps
-
 // Unfortunately this setting causes errors in Quartus 25.1 Lite
 //
 // `ifdef ALTERA_RESERVED_QIS
@@ -47,6 +45,10 @@
     `define SYNTHESIS
 `else
     `define SIMULATION
+`endif
+
+`ifdef SIMULATION
+    `timescale 1 ns / 1 ps
 `endif
 
 // This define is useful for using some SV features,
