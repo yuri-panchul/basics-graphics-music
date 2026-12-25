@@ -48,11 +48,14 @@ module asic_top
 
         // The chip has no screen, microphone or UART, so their inputs
         // are tied to constants: no input of lab_top is left undriven.
-        // 1 is the idle level of UART.
+        // 1 is the idle level of UART. The outputs to the screen, sound
+        // and UART and the GPIO are left unconnected on purpose, and the
+        // lint_off below stops the lint warnings about them.
 
         .x         ( '0       ),
         .y         ( '0       ),
 
+        // verilator lint_off PINCONNECTEMPTY
         .red       (          ),
         .green     (          ),
         .blue      (          ),
@@ -61,6 +64,7 @@ module asic_top
         .mic       ( '0       ),
         .sound     (          ),
         .gpio      (          )
+        // verilator lint_on PINCONNECTEMPTY
     );
 
 endmodule
