@@ -1191,6 +1191,12 @@ librelane_synthesize_for_asic ()
         cp -f ../sv_file_list.f "$design_dir"
     fi
 
+    # config.tcl searches for include files also in the lab's directory
+    # and its cpu subdirectory, as the simulation does, see the comment
+    # there. The run directory is the current one, inside the lab's.
+
+    (cd .. && pwd) > "$design_dir/lab_dir.txt"
+
     #-------------------------------------------------------------------------
 
     # A lab can have its own top module of the chip, also asic_top, in its

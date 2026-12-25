@@ -117,6 +117,32 @@ foreach f [lsort [glob $::env(DESIGN_DIR)/src/*.{v,sv}]] {
 
 set ::env(VERILOG_FILES) $files
 
+# The include files: first in src, then, as in the simulation
+# (iverilog -I .. -I ../cpu) and in Quartus (SEARCH_PATH ../cpu), in the
+# lab's directory and in its cpu subdirectory, so that an include with the
+# name of a subdirectory, such as `include "cpu/yrv_mcu.vh" of 5_4_yrv,
+# works although src is flat. src goes first because Verilator searches
+# these directories before the one of the including file, and an include
+# file of the lab can include one of labs/common, which only src has.
+# 07_synthesize_for_asic.bash writes the lab's directory to lab_dir.txt.
+# The list is set at once: LibreLane does not see lappend to ::env.
+
+set filename $::env(DESIGN_DIR)/lab_dir.txt
+
+if { [file exists $filename] == 1} {
+  set fp [open $filename r]
+  set lab_dir [string trim [read $fp]]
+  close $fp
+
+  set include_dirs [list $::env(DESIGN_DIR)/src $lab_dir]
+
+  if { [file isdirectory $lab_dir/cpu] } {
+    lappend include_dirs $lab_dir/cpu
+  }
+
+  set ::env(VERILOG_INCLUDE_DIRS) $include_dirs
+}
+
 set ::env(CLOCK_PORT) "clk"
 
 # The clock period of the timing checks, in ns, from the clock frequency

@@ -268,6 +268,13 @@ name replaces, and lists them in `library_files.txt`. Of these `.sv` files, `con
 LibreLane only those that define a module the lab instantiates or a package it names, directly or
 through other such files, so that the lint does not warn about the files the lab does not use.
 
+An include file is searched for in `src` first, then, as in the simulation
+(`iverilog -I .. -I ../cpu`) and in Quartus (`SEARCH_PATH ../cpu`), in the lab's directory and
+its `cpu` subdirectory: `config.tcl` sets `VERILOG_INCLUDE_DIRS` to these three, with the lab's
+directory from `lab_dir.txt`, which the script writes. So an include with the name of a
+subdirectory, such as `` `include "cpu/yrv_mcu.vh" `` of `5_4_yrv`, works although `src` is
+flat.
+
 ## Waiving problems of the synthesis checks
 
 After synthesis, LibreLane stops the flow on problems such as wires without a driver, logic loops
