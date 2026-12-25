@@ -11,7 +11,7 @@ set ::env(CLOCK_PORT) "clk"
 set ::env(USE_SLANG) 1
 
 set ::env(FP_SIZING) "absolute"
-set ::env(DIE_AREA) {0 0 1000 1000}
+set ::env(DIE_AREA) {0 0 500 500}
 
 set filename $::env(DESIGN_DIR)/$::env(PDK)_$::env(STD_CELL_LIBRARY)_config.tcl
 

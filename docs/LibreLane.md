@@ -30,10 +30,10 @@ On Windows, the scripts do the same inside WSL2. On macOS, you install LibreLane
   |---|---|---|
   | The AppImage, in your home directory | 1.4 GB | 1.4 GB |
   | The SkyWater 130 nm PDK in `~/.ciel`, downloaded by the first run | 0.34 GB | 2.2 GB |
-  | One run of `1_06_binary_counter` | | about 1 GB |
+  | One run of `1_06_binary_counter` | | about 0.3 GB |
 
-  A run is large because a lab gets a 1 mm × 1 mm die, unless its own `asic_config.tcl` sets a
-  smaller one (see [The die size](#the-die-size)), and the filler cells of the empty area take
+  A run is large because a lab gets a 0.5 mm × 0.5 mm die, unless its own `asic_config.tcl` sets
+  another size (see [The die size](#the-die-size)), and the filler cells of the empty area take
   most of the space.
 
 ## On Linux
@@ -51,10 +51,10 @@ On Windows, the scripts do the same inside WSL2. On macOS, you install LibreLane
    stops, run the script again: it continues the download from where it stopped.
 
    Then LibreLane downloads the PDK into `~/.ciel`. Later runs use both. For
-   `1_06_binary_counter`, the whole flow takes about 20 minutes on a 4-core computer. Most of
-   that time goes to the design rule checks of the 1 mm × 1 mm die in Magic and KLayout. At
-   the end, the flow reports the checks it ran: no DRC, LVS or antenna errors and no timing
-   violations.
+   `1_06_binary_counter`, the whole flow takes about 6.5 minutes on a 4-core computer. About
+   half of that time goes to the design rule checks of the 0.5 mm × 0.5 mm die in Magic and
+   KLayout. At the end, the flow reports the checks it ran: no DRC, LVS or antenna errors and
+   no timing violations.
 
 2. Look at the result:
 
@@ -182,8 +182,8 @@ Old runs are not deleted. Delete the `runs` directories you no longer need, or t
 
 ## The die size
 
-`scripts/asic/config.tcl` gives every lab a die of 1 mm × 1 mm. A lab can change this and other
-LibreLane settings in its own `asic_config.tcl`, next to its scripts.
+`scripts/asic/config.tcl` gives every lab a die of 0.5 mm × 0.5 mm. A lab can change this and
+other LibreLane settings in its own `asic_config.tcl`, next to its scripts.
 `07_synthesize_for_asic.bash` copies the file next to `config.tcl`, which sources it at its end,
 so the file holds only what differs. For example,
 `labs/1_basics/1_01_and_or_not_xor_de_morgan/asic_config.tcl` has:
@@ -194,8 +194,8 @@ set ::env(DIE_AREA) {0 0 50 50}
 
 LibreLane fills the whole die with filler and tap cells, so the larger the die, the longer the
 design rule checks at the end of the flow, whatever the size of the design. For 1_01, with 29
-cells, the whole flow takes about 1.5 minutes on a 50 µm × 50 µm die, instead of about 21 minutes
-on 1 mm × 1 mm. The CPU labs use 0.5 mm × 0.5 mm.
+cells, the whole flow takes about 1.5 minutes on a 50 µm × 50 µm die, instead of about 6 minutes
+on the default 0.5 mm × 0.5 mm and about 21 minutes on 1 mm × 1 mm.
 
 The die must leave room for the placement: the placer aims at a density of 45%, so keep the core
 area at least about three times the area of the cells in `run/asic_reports/area_after_synthesis.rpt`.
