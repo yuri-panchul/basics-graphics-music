@@ -733,9 +733,11 @@ librelane_rtl_lint_messages ()
 librelane_rtl_synthesis_messages ()
 {
     # Yosys warnings start with "Warning:", and its errors have "ERROR:"
-    # after the file name and the line number, if there are any
+    # after the file name and the line number, if there are any.
+    # The slang front end gives "<file>:<line>:<column>: error: ..."
+    # and "warning: ...", then Yosys stops with "ERROR: Compilation failed".
 
-    awk '/^Warning:|ERROR:/' "$1" | sed "s|$2/||g"
+    awk '/^Warning:|ERROR:|: error: |: warning: /' "$1" | sed "s|$2/||g"
 }
 
 #-----------------------------------------------------------------------------
@@ -862,10 +864,20 @@ librelane_logic_depth ()
 librelane_report_summary ()
 {
     local run_dir=$1 reports_dir=$2 status=$3 f name text step total kept
+    local yosys=Synthesis:
 
     printf "LibreLane run of %s\n%s\n\n" "$lab_name" "$run_dir"
 
-    if [ "$status" = 0 ]
+    if [ -n "${ASIC_LINT_ONLY-}" ]
+    then
+        yosys="Slang front end:"
+    fi
+
+    if [ "$status" = 0 ] && [ -n "${ASIC_LINT_ONLY-}" ]
+    then
+        printf "The sources passed the Verilator lint and the slang front end.\n"
+        printf "ASIC_LINT_ONLY stopped the run before synthesis.\n"
+    elif [ "$status" = 0 ]
     then
         printf "The flow finished.\n"
     else
@@ -887,9 +899,15 @@ librelane_report_summary ()
 
     if [ -f "$reports_dir/synthesis_messages.txt" ]
     then
-        awk '/ERROR:/    { e++ }
-             /^Warning:/ { w++ }
-             END { printf "%-25s %d errors, %d warnings\n", "Synthesis:", e, w }'  \
+        # A slang error makes Yosys stop with "ERROR: Compilation failed",
+        # which is not counted again
+
+        awk -v name="$yosys"                                       \
+            '/: error: / || (/ERROR:/ && !/Compilation failed/) { e++ }
+             /Compilation failed/                              { failed = 1 }
+             /^Warning:|: warning: /                           { w++ }
+             END { if (failed && !e) e = 1
+                   printf "%-25s %d errors, %d warnings\n", name, e, w }'  \
             "$reports_dir/synthesis_messages.txt"
     fi
 
@@ -955,7 +973,10 @@ librelane_report_summary ()
             "$reports_dir/logic_depth.rpt"
     fi
 
-    if [ -f "$run_dir/final/metrics.json" ]
+    # A run that ASIC_LINT_ONLY stops has final/metrics.json too,
+    # but without the areas
+
+    if [ -f "$run_dir/final/metrics.json" ] && [ -z "${ASIC_LINT_ONLY-}" ]
     then
         printf "\n"
         librelane_area_summary "$run_dir/final/metrics.json"
@@ -1099,10 +1120,12 @@ librelane_copy_reports ()
             "$reports_dir/${name}_hold_paths_$corner.rpt"
     done
 
-    # The area after placement and routing, and the other results
+    # The area after placement and routing, and the other results,
+    # which a run that ASIC_LINT_ONLY stops does not have
+
     f=$run_dir/final/metrics.json
 
-    if [ -f "$f" ]
+    if [ -f "$f" ] && [ -z "${ASIC_LINT_ONLY-}" ]
     then
         cp "$f" "$reports_dir"
         librelane_area "$f" > "$reports_dir/area.txt"
@@ -1208,14 +1231,27 @@ librelane_synthesize_for_asic ()
 
     #-------------------------------------------------------------------------
 
-    info "Running the LibreLane flow. For a small lab, it takes about"   \
-         "6.5 minutes on a 4-core computer, about half of it in the"     \
-         "design rule checks at the end."
+    # With ASIC_LINT_ONLY set, the run checks the sources only, with the
+    # Verilator lint and the slang front end of Yosys, and stops before
+    # synthesis. Each such run replaces the previous one, runs/LINT.
+    # Otherwise the run gets the kind of name LibreLane gives by default,
+    # set here so that the reports can be found after the run.
 
-    # The run gets the kind of name LibreLane gives by default,
-    # set here so that the reports can be found after the run
+    if [ -n "${ASIC_LINT_ONLY-}" ]
+    then
+        info "Checking the sources with the Verilator lint and the slang"  \
+             "front end of Yosys, without synthesis, as ASIC_LINT_ONLY"    \
+             "asks. It takes about 10 seconds."
 
-    run_tag=RUN_$(date +%Y-%m-%d_%H-%M-%S)
+        run_tag=LINT
+    else
+        info "Running the LibreLane flow. For a small lab, it takes about"   \
+             "6.5 minutes on a 4-core computer, about half of it in the"     \
+             "design rule checks at the end."
+
+        run_tag=RUN_$(date +%Y-%m-%d_%H-%M-%S)
+    fi
+
     run_dir=$design_dir/runs/$run_tag
 
     # :? stops the script if reports_dir is empty, instead of removing from /
@@ -1223,8 +1259,18 @@ librelane_synthesize_for_asic ()
 
     pushd "$design_dir" > /dev/null
 
-    run_librelane --flow Classic --run-tag "$run_tag"  \
-        "$design_dir/config.tcl" || status=$?
+    # Yosys.JsonHeader, step 5, is the first step that reads the sources
+    # with slang. --overwrite removes the previous runs/LINT.
+
+    if [ -n "${ASIC_LINT_ONLY-}" ]
+    then
+        run_librelane --flow Classic --run-tag "$run_tag"  \
+            --overwrite --to Yosys.JsonHeader              \
+            "$design_dir/config.tcl" || status=$?
+    else
+        run_librelane --flow Classic --run-tag "$run_tag"  \
+            "$design_dir/config.tcl" || status=$?
+    fi
 
     popd > /dev/null
 
@@ -1264,6 +1310,15 @@ librelane_synthesize_for_asic ()
         librelane_copy_reports "$run_dir" "$reports_dir" $status
     fi
 
+    # The tmp directory of the run has LibreLane's own copies of the
+    # libraries, 6 MB that a run that ASIC_LINT_ONLY stops no longer needs
+
+    if [ -n "${ASIC_LINT_ONLY-}" ]
+    then
+        # :? stops the script if run_dir is empty, instead of removing from /
+        rm -rf "${run_dir:?}/tmp"
+    fi
+
     if [ $status != 0 ] && [ -d "$run_dir" ]
     then
         error "LibreLane stopped with an error. The main reports"  \
@@ -1274,9 +1329,16 @@ librelane_synthesize_for_asic ()
         error "LibreLane stopped before it started the run"
     fi
 
-    info "Done running the LibreLane flow. The main reports"  \
-         "are in \"$reports_dir\", the whole run is in"       \
-         "\"$run_dir\""
+    if [ -n "${ASIC_LINT_ONLY-}" ]
+    then
+        info "The sources passed the Verilator lint and the slang front"  \
+             "end. The reports are in \"$reports_dir\", the run is in"    \
+             "\"$run_dir\""
+    else
+        info "Done running the LibreLane flow. The main reports"  \
+             "are in \"$reports_dir\", the whole run is in"       \
+             "\"$run_dir\""
+    fi
 }
 
 #-----------------------------------------------------------------------------
