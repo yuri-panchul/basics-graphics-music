@@ -143,7 +143,21 @@ if { [file exists $filename] == 1} {
   set ::env(VERILOG_INCLUDE_DIRS) $include_dirs
 }
 
+# The clocks: clk, and slow_clk too if asic_top has this input, so that
+# the flip-flops of lab_top on slow_clk get a clock tree and timing checks.
+# asic_top.sdc, which 07_synthesize_for_asic.bash copies next to this file,
+# gives each of them the clock period below, see its comments. The default
+# constraints of LibreLane, base.sdc, give a clock only to the first port.
+
 set ::env(CLOCK_PORT) "clk"
+
+if { [regexp {\minput\s+(?:(?:wire|logic)\s+)?slow_clk\M} \
+        [text_without_comments $::env(DESIGN_DIR)/src/asic_top.sv]] } {
+    set ::env(CLOCK_PORT) "clk slow_clk"
+}
+
+set ::env(PNR_SDC_FILE)     $::env(DESIGN_DIR)/asic_top.sdc
+set ::env(SIGNOFF_SDC_FILE) $::env(DESIGN_DIR)/asic_top.sdc
 
 # The clock period of the timing checks, in ns, from the clock frequency
 # in MHz that the design assumes: the parameter clk_mhz of asic_top,

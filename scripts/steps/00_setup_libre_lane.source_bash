@@ -1165,7 +1165,7 @@ librelane_synthesize_for_asic ()
     mkdir -p "$design_dir/src"
 
     # :? stops the script if design_dir is empty, instead of removing from /
-    rm -rf "${design_dir:?}"/*.tcl                \
+    rm -rf "${design_dir:?}"/*.{tcl,sdc}          \
            "${design_dir:?}/sv_file_list.f"       \
            "${design_dir:?}/library_files.txt"    \
            "${design_dir:?}/src"/*.{v,vh,sv,svh}  \
@@ -1173,7 +1173,8 @@ librelane_synthesize_for_asic ()
 
     #-------------------------------------------------------------------------
 
-    cp "$script_dir/asic/"*.tcl "$design_dir"
+    # config.tcl, and asic_top.sdc, the timing constraints it names
+    cp "$script_dir/asic/"*.{tcl,sdc} "$design_dir"
 
     # config.tcl sources the lab's asic_config.tcl at its end,
     # so that the lab's file holds only what differs, such as DIE_AREA

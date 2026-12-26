@@ -248,12 +248,26 @@ The simulation and the FPGA synthesis read this file as well, as they read the o
 files of the lab, but do not use the module, since their top modules are `tb` and
 `board_specific_top`.
 
+## The clocks
+
+The chip has two clocks: `clk`, and `slow_clk` if `asic_top` has this input, as the default
+one does. `config.tcl` sets `CLOCK_PORT` to both, and the timing constraints,
+`scripts/asic/asic_top.sdc`, give each a clock with the period below, so the flip-flops on
+`slow_clk` get a clock tree and timing checks too. The default constraints of LibreLane,
+`base.sdc`, give a clock only to the first port in `CLOCK_PORT`.
+
+On the FPGA boards, `slow_clk` comes from `clk` through a divider, but on the chip it is a pin
+of its own, and its edges have no known relation to those of `clk`. So the two clocks are
+asynchronous: the checks time the paths inside each clock, but not the paths from one clock to
+the other. The inputs and the outputs are timed against `clk`, so the paths from the inputs to
+the flip-flops on `slow_clk` and from them to the outputs are not timed either.
+
 ## The clock period
 
 The timing checks use the clock frequency that the design assumes: `config.tcl` takes the
 parameter `clk_mhz` of `asic_top`, which it passes to `lab_top`, and sets the clock period,
-`CLOCK_PERIOD`, to 1000 / `clk_mhz` ns, 20 ns for the default 50 MHz. A lab can set another
-`CLOCK_PERIOD` in its `asic_config.tcl`.
+`CLOCK_PERIOD`, to 1000 / `clk_mhz` ns, 20 ns for the default 50 MHz. Both clocks get this
+period. A lab can set another `CLOCK_PERIOD` in its `asic_config.tcl`.
 
 ## The order of the source files
 
