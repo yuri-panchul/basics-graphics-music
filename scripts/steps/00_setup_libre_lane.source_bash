@@ -746,7 +746,8 @@ librelane_rtl_synthesis_messages ()
 #   columns with the box-drawing character U+2502, \342\224\202 in UTF-8.
 #   After the spaces are removed, field 2 is the corner, field 3 the worst
 #   hold slack, field 6 the number of hold violations, field 8 the worst
-#   setup slack, field 11 the number of setup violations, and fields 13
+#   setup slack, field 9 the worst setup slack of the paths from flip-flop
+#   to flip-flop, field 11 the number of setup violations, and fields 13
 #   and 14 the numbers of max capacitance and max slew violations.
 #
 #-----------------------------------------------------------------------------
@@ -772,16 +773,164 @@ librelane_worst_corner ()
 
 librelane_timing ()
 {
+    # The slack of a design without such paths is 1e30 or more, which
+    # the table cuts to 1000000 and an ellipsis
+
     awk -v when="$2" '
+        function slack(value)
+        {
+            return value ~ /^-?[0-9.]+$/ ? value " ns" : "no paths"
+        }
+
         BEGIN { FS = "\342\224\202" }
 
         { gsub(/ /, "") }
 
         $2 == "Overall" {
-            printf "    %-20s %11s %10s %11s %10s %8s %8s\n",
-                   when, $8 " ns", $11, $3 " ns", $6, $14, $13
+            printf "    %-20s %11s %11s %10s %11s %10s %8s %8s\n",
+                   when, slack($8), slack($9), $11, slack($3), $6, $14, $13
         }
     ' "$1"
+}
+
+#-----------------------------------------------------------------------------
+#
+#   The last lines of clock.rpt of each corner have OpenSTA's
+#   report_clock_min_period for the clock: the shortest clock period that
+#   its paths from flip-flop to flip-flop allow, such as
+#   "clk period_min = 6.56 fmax = 152.44". The largest of the corners
+#   limits the clock. A period of 0 means that the clock has no such paths.
+#
+#-----------------------------------------------------------------------------
+
+librelane_clock_periods ()
+{
+    local f
+    local -a reports=()
+
+    for f in "$1"/*/clock.rpt
+    do
+        if [ -f "$f" ]
+        then
+            reports+=("$f")
+        fi
+    done
+
+    if [ ${#reports[@]} = 0 ]
+    then
+        return
+    fi
+
+    awk '
+        $2 == "period_min" && $3 == "=" && $5 == "fmax" && $6 == "=" {
+            corner = FILENAME
+            sub(/\/clock\.rpt$/, "", corner)
+            sub(/.*\//, "", corner)
+
+            if (!($1 in period))
+                order[++n] = $1
+
+            if (!($1 in period) || $4 + 0 > period[$1] + 0)
+            {
+                period [$1] = $4
+                fmax   [$1] = $7
+                where  [$1] = corner
+            }
+        }
+
+        END {
+            for (i = 1; i <= n; i++)
+            {
+                clock = order[i]
+
+                if (period[clock] + 0 > 0)
+                    printf "    %-21s %s ns, %s MHz, at %s\n",
+                           clock, period[clock], fmax[clock], where[clock]
+                else
+                    printf "    %-21s no paths from flip-flop to flip-flop\n", clock
+            }
+        }
+    ' "${reports[@]}"
+}
+
+#-----------------------------------------------------------------------------
+#
+#   The critical path from flip-flop to flip-flop: the first such path in
+#   max.rpt, which is sorted by slack. Synthesis names the cells _1037_
+#   and so on, but the net on the Q output of a flip-flop in the netlist
+#   keeps the name of its register in the RTL. The output is the RTL names
+#   of the start and the end, the cell names, the clock and the slack.
+#
+#-----------------------------------------------------------------------------
+
+librelane_critical_path ()
+{
+    local report=$1 netlist=$2 path start end clock slack
+
+    # awk formats the slack, since printf of Bash would read the number
+    # with the decimal separator of the locale
+
+    path=$(awk '
+        /^Startpoint: / { start = $2; start_sequential = /flip-flop|latch/ }
+
+        /^Endpoint: / {
+            end = $2
+            end_sequential = /flip-flop|latch/
+            clock = $NF
+            sub(/\)$/, "", clock)
+        }
+
+        / slack \((MET|VIOLATED)\)/ && start_sequential && end_sequential {
+            printf "%s %s %s %.4f\n", start, end, clock, $1
+            exit
+        }
+    ' "$report")
+
+    if [ -z "$path" ]
+    then
+        return
+    fi
+
+    read -r start end clock slack <<< "$path"
+
+    if ! [ -f "$netlist" ]
+    then
+        netlist=/dev/null
+    fi
+
+    # An instance in the netlist goes from "<type> <name> (" to ");",
+    # with one pin per line, such as ".Q(\i_lab_top.cnt[3] ));".
+    # A flip-flop without the Q output keeps the name of its cell.
+
+    awk -v start="$start" -v end="$end" '
+        $2 == start || $2 == end { cell = $2 }
+
+        cell != "" && /\.Q\(/ {
+            net = $0
+            sub(/.*\.Q\( */, "", net)
+            sub(/ *\).*/, "", net)
+            sub(/^\\/, "", net)
+            name[cell] = net
+        }
+
+        cell != "" && /\);/ { cell = "" }
+
+        function show(label, cell)
+        {
+            if (name[cell] != "")
+                printf "    %-21s %s (cell %s)\n", label, name[cell], cell
+            else
+                printf "    %-21s cell %s\n", label, cell
+        }
+
+        END {
+            show("from", start)
+            show("to", end)
+        }
+    ' "$netlist"
+
+    printf "    %-21s %s\n"    "clock" "$clock"
+    printf "    %-21s %s ns\n" "slack" "$slack"
 }
 
 #-----------------------------------------------------------------------------
@@ -818,13 +967,61 @@ librelane_area_summary ()
         }
 
         /"design__instance__(count|area)__class:/ && $2 !~ /class:(fill|tap|endcap)/ {
+            class = $2
+            sub(/.*class:/, "", class)
+
+            if (!(class in seen))
+            {
+                seen[class] = 1
+                found[++classes] = class
+            }
+
             if ($2 ~ /__area__/)
+            {
                 area += value
+                class_area[class] = value
+            }
             else
+            {
                 count += value
+                class_count[class] = value
+            }
+        }
+
+        function show(class,    name, note)
+        {
+            name = class in names ? names[class] : class
+            gsub(/_/, " ", name)
+            note = ""
+
+            if (class == "timing_repair_buffer")
+            {
+                if (metric["design__instance__count__setup_buffer"] + 0 > 0)
+                    note = note ", " metric["design__instance__count__setup_buffer"] " for setup"
+
+                if (metric["design__instance__count__hold_buffer"] + 0 > 0)
+                    note = note ", " metric["design__instance__count__hold_buffer"] " for hold"
+
+                sub(/^, /, "  ", note)
+            }
+
+            printf "    %-24s %5d %9.1f%s\n", name, class_count[class], class_area[class], note
+            shown[class] = 1
         }
 
         END {
+            names["multi_input_combinational_cell"] = "logic"
+            names["inverter"]                       = "inverters"
+            names["sequential_cell"]                = "flip-flops and latches"
+            names["timing_repair_buffer"]           = "timing repair buffers"
+            names["clock_buffer"]                   = "clock buffers"
+            names["clock_gate_cell"]                = "clock gates"
+            names["buffer"]                         = "other buffers"
+            names["antenna_cell"]                   = "antenna diodes"
+
+            order = "multi_input_combinational_cell inverter sequential_cell " \
+                    "timing_repair_buffer clock_buffer clock_gate_cell buffer antenna_cell"
+
             printf "%-25s %s square micrometers\n", "Die area:",
                    metric["design__die__area"]
 
@@ -839,6 +1036,24 @@ librelane_area_summary ()
 
             printf "%-25s %d, %.1f square micrometers\n",
                    "Without fill and taps:", count, area
+
+            # The classes of these cells: the known ones in a fixed order,
+            # then the others in the order of metrics.json
+
+            if (classes > 0)
+            {
+                printf "\n    %-24s %5s %9s\n", "by class", "cells", "area"
+
+                split(order, known, " ")
+
+                for (i = 1; i in known; i++)
+                    if (known[i] in seen)
+                        show(known[i])
+
+                for (i = 1; i <= classes; i++)
+                    if (!(found[i] in shown))
+                        show(found[i])
+            }
         }
     ' "$1"
 }
@@ -863,7 +1078,7 @@ librelane_logic_depth ()
 
 librelane_report_summary ()
 {
-    local run_dir=$1 reports_dir=$2 status=$3 f name text step total kept
+    local run_dir=$1 reports_dir=$2 status=$3 f name text step corner total kept
     local yosys=Synthesis:
 
     printf "LibreLane run of %s\n%s\n\n" "$lab_name" "$run_dir"
@@ -952,9 +1167,10 @@ librelane_report_summary ()
     then
         printf "\nTiming, worst of all corners:\n\n"
 
-        printf "    %-20s %11s %10s %11s %10s %8s %8s\n"     \
-               "" "setup" "setup" "hold" "hold" "max" "max"  \
-               "" "slack" "violations" "slack" "violations" "slew" "cap"
+        printf "    %-20s %11s %11s %10s %11s %10s %8s %8s\n"              \
+               "" "all paths" "reg to reg" "setup" "hold" "hold" "max" "max"  \
+               "" "setup slack" "setup slack" "violations" "slack"            \
+               "violations" "slew" "cap"
 
         librelane_timing "$reports_dir/timing_before_layout_summary.rpt" "before placement"
     fi
@@ -962,6 +1178,39 @@ librelane_report_summary ()
     if [ -f "$reports_dir/timing_summary.rpt" ]
     then
         librelane_timing "$reports_dir/timing_summary.rpt" "after routing"
+    fi
+
+    # The limits of a pipeline: the shortest clock period of each clock,
+    # and the critical path from flip-flop to flip-flop, at the corner
+    # with the worst slack of such paths
+
+    step=$(librelane_step_dir "$run_dir" openroad-stapostpnr)
+
+    if [ -n "$step" ] && [ -f "$step/summary.rpt" ]
+    then
+        text=$(librelane_clock_periods "$step")
+
+        if [ -n "$text" ]
+        then
+            printf "\nShortest clock period, paths from flip-flop to flip-flop after routing:\n\n"
+            printf "%s\n" "$text"
+        fi
+
+        corner=$(librelane_worst_corner "$step/summary.rpt" 9)
+
+        if [ -n "$corner" ] && [ -f "$step/$corner/max.rpt" ]
+        then
+            text=$(librelane_critical_path "$step/$corner/max.rpt"  \
+                       "$run_dir/final/nl/asic_top.nl.v")
+
+            if [ -n "$text" ]
+            then
+                printf "\nCritical path from flip-flop to flip-flop after routing, at %s:\n\n"  \
+                    "$corner"
+
+                printf "%s\n" "$text"
+            fi
+        fi
     fi
 
     if [ -f "$reports_dir/logic_depth.rpt" ]

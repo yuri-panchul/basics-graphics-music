@@ -149,7 +149,17 @@ flow stops with an error, with the reports the run has made by then:
 * `summary.txt` gives the result at a glance: where the flow stopped and why, the numbers of lint
   and synthesis errors and warnings, the worst slacks and violations before placement and after
   routing, the deepest logic path, the areas, and the antenna, LVS and DRC results. It ends with
-  a list of the files.
+  a list of the files. For a pipeline, it also has:
+  * the worst setup slack of the paths from flip-flop to flip-flop, next to that of all paths.
+    The inputs and the outputs have a delay of 20% of the clock period each, so a path from a
+    pin is often the worst, while the pipeline has time to spare;
+  * the shortest clock period that the paths from flip-flop to flip-flop allow, for each clock,
+    from OpenSTA's `report_clock_min_period` at the worst corner;
+  * the critical path from flip-flop to flip-flop, with the names of its start and end registers
+    in the RTL. Synthesis names the cells `_1037_` and so on, so the script takes the names from
+    the nets on the `Q` outputs of the flip-flops in the final netlist;
+  * the area after routing by class: the logic, the flip-flops, the buffers that the flow adds
+    for timing (with the number of hold buffers), and the clock buffers.
 * `lint_messages.txt` has the Verilator errors and the warnings about the lab's sources, without
   the warnings about LibreLane's models of the standard cells. `synthesis_messages.txt` has the
   errors and warnings of slang and Yosys, and `synthesis_checks_*.rpt` the problems that stop the flow after
