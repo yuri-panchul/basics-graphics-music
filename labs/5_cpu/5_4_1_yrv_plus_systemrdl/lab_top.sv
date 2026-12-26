@@ -137,9 +137,7 @@ module lab_top
          // TODO: Proper support for Gowin and Lattice/Yosys
          // TODO: Consider clock mux macro
 
-         `ifdef ALTERA_RESERVED_QIS
-             global i_global (.in (muxed_clk_raw), .out (muxed_clk));
-         `elsif __librelane__
+         `ifdef __librelane__
              // In an ASIC, the MCU clock is clk through the clock-gating
              // cell of the library, instead of a multiplexer of two clocks,
              // which can glitch when slow_clk_mode changes. In the slow
@@ -165,6 +163,8 @@ module lab_top
                  .GATE ( mcu_clk_enable ),
                  .GCLK ( muxed_clk      )
              );
+         `elsif ALTERA_RESERVED_QIS
+             global i_global (.in (muxed_clk_raw), .out (muxed_clk));
          `elsif XILINX_VIVADO
              BUFG   i_bufg   (.I  (muxed_clk_raw), .O   (muxed_clk));
          `else
