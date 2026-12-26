@@ -858,14 +858,19 @@ librelane_clock_periods ()
 #   The critical path from flip-flop to flip-flop: the first such path in
 #   max.rpt, which is sorted by slack. Synthesis names the cells _1037_
 #   and so on, but the net on the Q output of a flip-flop in the netlist
-#   keeps the name of its register in the RTL. The output is the RTL names
-#   of the start and the end, the cell names, the clock and the slack.
+#   keeps the name of its register in the RTL. The netlist of synthesis
+#   comes first: when a flip-flop drives an output of the chip, the layout
+#   tools put a buffer there and rename the net on Q to net6 or the like.
+#   The cells keep their names, and a cell the final netlist adds has its
+#   name there. The output is the RTL names of the start and the end, the
+#   cell names, the clock and the slack.
 #
 #-----------------------------------------------------------------------------
 
 librelane_critical_path ()
 {
-    local report=$1 netlist=$2 path start end clock slack
+    local report=$1 path start end clock slack f
+    local -a netlists=()
 
     # awk formats the slack, since printf of Bash would read the number
     # with the decimal separator of the locale
@@ -893,9 +898,19 @@ librelane_critical_path ()
 
     read -r start end clock slack <<< "$path"
 
-    if ! [ -f "$netlist" ]
+    # ${@:2} is the arguments from the second one on, the netlists
+
+    for f in "${@:2}"
+    do
+        if [ -f "$f" ]
+        then
+            netlists+=("$f")
+        fi
+    done
+
+    if [ ${#netlists[@]} = 0 ]
     then
-        netlist=/dev/null
+        netlists=(/dev/null)
     fi
 
     # An instance in the netlist goes from "<type> <name> (" to ");",
@@ -905,7 +920,7 @@ librelane_critical_path ()
     awk -v start="$start" -v end="$end" '
         $2 == start || $2 == end { cell = $2 }
 
-        cell != "" && /\.Q\(/ {
+        cell != "" && /\.Q\(/ && !(cell in name) {
             net = $0
             sub(/.*\.Q\( */, "", net)
             sub(/ *\).*/, "", net)
@@ -927,7 +942,7 @@ librelane_critical_path ()
             show("from", start)
             show("to", end)
         }
-    ' "$netlist"
+    ' "${netlists[@]}"
 
     printf "    %-21s %s\n"    "clock" "$clock"
     printf "    %-21s %s ns\n" "slack" "$slack"
@@ -1200,7 +1215,8 @@ librelane_report_summary ()
 
         if [ -n "$corner" ] && [ -f "$step/$corner/max.rpt" ]
         then
-            text=$(librelane_critical_path "$step/$corner/max.rpt"  \
+            text=$(librelane_critical_path "$step/$corner/max.rpt"                       \
+                       "$(librelane_step_dir "$run_dir" yosys-synthesis)/asic_top.nl.v"  \
                        "$run_dir/final/nl/asic_top.nl.v")
 
             if [ -n "$text" ]
