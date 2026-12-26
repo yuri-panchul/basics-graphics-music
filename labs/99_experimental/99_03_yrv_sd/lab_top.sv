@@ -132,8 +132,31 @@ module lab_top
          `ifdef INTEL_VERSION
              global i_global (.in (muxed_clk_raw), .out (muxed_clk));
          `elsif __librelane__
-             // An ASIC has no BUFG of an FPGA
-             assign muxed_clk = muxed_clk_raw;
+             // In an ASIC, the MCU clock is clk through the clock-gating
+             // cell of the library, instead of a multiplexer of two clocks,
+             // which can glitch when slow_clk_mode changes. In the slow
+             // mode, the cell lets one pulse of clk through after each
+             // rising edge of clk_cnt [22]. slow_clk_mode comes from a key,
+             // so it is synchronized to clk first.
+
+             logic [1:0] slow_clk_mode_sync;
+             logic       clk_cnt_22_reg;
+
+             always_ff @ (posedge clk)
+             begin
+                 slow_clk_mode_sync <= { slow_clk_mode_sync [0], slow_clk_mode };
+                 clk_cnt_22_reg     <= clk_cnt [22];
+             end
+
+             wire mcu_clk_enable =    ~ slow_clk_mode_sync [1]
+                                   | (clk_cnt [22] & ~ clk_cnt_22_reg);
+
+             sky130_fd_sc_hd__dlclkp_1 i_mcu_clk_gate
+             (
+                 .CLK  ( clk            ),
+                 .GATE ( mcu_clk_enable ),
+                 .GCLK ( muxed_clk      )
+             );
          `else
              BUFG i_global (.I (muxed_clk_raw), .O (muxed_clk));
          `endif
