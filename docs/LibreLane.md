@@ -183,8 +183,9 @@ Each run of `07_synthesize_for_asic.bash` also makes a new directory
 * `flow.log` has the messages of the whole run; `warning.log` and `error.log` have the warnings
   and the errors.
 
-Old runs are not deleted. Delete the `runs` directories you no longer need, or the whole
-`librelane_designs` directory.
+Old runs are not deleted. Delete the `runs` directories you no longer need. `01_clean.bash`
+deletes `librelane_designs/<lab>` of its lab, with all the runs, and `clean_all.bash` in the
+root of the package deletes the whole `librelane_designs` directory.
 
 ## The die size
 

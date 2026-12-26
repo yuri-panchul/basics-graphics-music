@@ -4,6 +4,8 @@ cd ..
 
 rm -rf run log.txt
 
-if [ -n "${openlane_dir-}" ] ; then
-    rm -rf "$openlane_dir/designs/$lab_name"
-fi
+# The LibreLane runs of the lab are in librelane_designs/<lab> in the root
+# of the package, see 00_setup_libre_lane.source_bash. :? stops the script
+# if the directory is empty, instead of removing from /
+
+rm -rf "${librelane_design_dir:?}"
