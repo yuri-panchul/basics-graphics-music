@@ -144,7 +144,7 @@ run_icarus_verilog ()
 
     #-------------------------------------------------------------------------
 
-    vvp a.out 2>&1 | tee "$log"
+    vvp a.out 2>&1 | tee -a "$log"
 
     if grep -m 1 ERROR "$log" ; then
         warning errors detected

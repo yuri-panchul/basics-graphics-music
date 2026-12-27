@@ -2,7 +2,7 @@
 
 cd ..
 
-rm -rf run log.txt
+rm -rf run "$log"
 
 # The LibreLane runs of the lab are in librelane_designs/<lab> in the root
 # of the package, see 00_setup_libre_lane.source_bash. :? stops the script
