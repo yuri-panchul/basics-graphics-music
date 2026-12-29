@@ -691,7 +691,7 @@ run_questa ()
     fi
 
     "$vsim_command" $vsim_options -do $questa_script 2>&1
-    cp -f transcript "$log"
+    cp transcript "$log"
 
     if [ -f coverage.ucdb ] ; then
         "$vcover_command" report -details -html coverage.ucdb

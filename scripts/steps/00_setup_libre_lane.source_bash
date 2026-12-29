@@ -1446,7 +1446,7 @@ librelane_synthesize_for_asic ()
 
     if [ -f ../asic_config.tcl ]
     then
-        cp -f ../asic_config.tcl "$design_dir"
+        cp ../asic_config.tcl "$design_dir"
     fi
 
     # config.tcl reads the sources in the order of the lab's sv_file_list.f,
@@ -1454,7 +1454,7 @@ librelane_synthesize_for_asic ()
 
     if [ -f ../sv_file_list.f ]
     then
-        cp -f ../sv_file_list.f "$design_dir"
+        cp ../sv_file_list.f "$design_dir"
     fi
 
     # config.tcl searches for include files also in the lab's directory
