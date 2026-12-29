@@ -32,9 +32,9 @@ On Windows, the scripts do the same inside WSL2. On macOS, you install LibreLane
   | The SkyWater 130 nm PDK in `~/.ciel`, downloaded by the first run | 0.34 GB | 2.2 GB |
   | One run of `1_06_binary_counter` | | about 0.3 GB |
 
-  A run is large because a lab gets a 0.5 mm × 0.5 mm die, unless its own `lab_asic_config.tcl`
-  sets another size (see [The die size](#the-die-size)), and the filler cells of the empty area
-  take most of the space.
+  A run is large because a lab gets a 0.5 mm × 0.5 mm die, unless its own
+  `asic_config_amendment.tcl` sets another size (see [The die size](#the-die-size)), and the
+  filler cells of the empty area take most of the space.
 
 ## On Linux
 
@@ -207,10 +207,10 @@ root of the package deletes the whole `librelane_designs` directory.
 ## The die size
 
 `scripts/asic/asic_config.tcl` gives every lab a die of 0.5 mm × 0.5 mm. A lab can change this
-and other LibreLane settings in its own `lab_asic_config.tcl`, next to its scripts.
+and other LibreLane settings in its own `asic_config_amendment.tcl`, next to its scripts.
 `07_synthesize_for_asic.bash` copies the file into `librelane_designs/<lab>`, next to the copy of
 `scripts/asic/asic_config.tcl`, which sources it at its end, so the file holds only what differs.
-For example, `labs/1_basics/1_01_and_or_not_xor_de_morgan/lab_asic_config.tcl` has:
+For example, `labs/1_basics/1_01_and_or_not_xor_de_morgan/asic_config_amendment.tcl` has:
 
 ```
 set ::env(DIE_AREA) {0 0 50 50}
@@ -286,7 +286,7 @@ The timing checks use the clock frequency that the design assumes:
 `scripts/asic/asic_config.tcl` takes the parameter `clk_mhz` of `asic_top`, which it passes to
 `lab_top`, and sets the clock period, `CLOCK_PERIOD`, to 1000 / `clk_mhz` ns, 20 ns for the
 default 50 MHz. Both clocks get this period. A lab can set another `CLOCK_PERIOD` in its own
-`lab_asic_config.tcl`.
+`asic_config_amendment.tcl`.
 
 ## The order of the source files
 

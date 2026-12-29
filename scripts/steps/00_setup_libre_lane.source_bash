@@ -765,12 +765,12 @@ librelane_synthesize_for_asic ()
     # asic_config.tcl, and asic_top.sdc, the timing constraints it names
     cp "$script_dir/asic/"*.{tcl,sdc} "$design_dir"
 
-    # asic_config.tcl sources the lab's lab_asic_config.tcl at its end,
+    # asic_config.tcl sources the lab's asic_config_amendment.tcl at its end,
     # so that the lab's file holds only what differs, such as DIE_AREA
 
-    if [ -f ../lab_asic_config.tcl ]
+    if [ -f ../asic_config_amendment.tcl ]
     then
-        cp ../lab_asic_config.tcl "$design_dir"
+        cp ../asic_config_amendment.tcl "$design_dir"
     fi
 
     # asic_config.tcl reads the sources in the order of the lab's sv_file_list.f,
