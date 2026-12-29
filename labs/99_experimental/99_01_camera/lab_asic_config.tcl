@@ -1,5 +1,5 @@
 # The lab's own LibreLane settings, see "The die size" in docs/LibreLane.md.
-# scripts/asic/config.tcl sources this file at its end.
+# scripts/asic/asic_config.tcl sources this file at its end.
 
 # The I2C master from OpenCores, i2c_master_bit_ctrl.v and
 # i2c_master_byte_ctrl.v, has #1 delays in its nonblocking assignments,

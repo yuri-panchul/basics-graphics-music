@@ -388,8 +388,8 @@ def slack_text(value):
 
 def target_text(run):
     """The target clock period, as "target 20 ns (50 MHz)". asic_top.sdc
-    gives every clock the period CLOCK_PERIOD, which config.tcl computes
-    from clk_mhz and a lab can set in its asic_config.tcl."""
+    gives every clock the period CLOCK_PERIOD, which asic_config.tcl computes
+    from clk_mhz and a lab can set in its lab_asic_config.tcl."""
     period = number(run.config.get("CLOCK_PERIOD"))
 
     if not period or period <= 0:
@@ -684,7 +684,7 @@ def stopping_error(run, step, step_dir):
         if area and core:
             lines.append(f"The cells after synthesis take {area:.0f} square microns, "
                          f"the core has {core:.0f}.")
-        lines.append("Give the lab a larger die with DIE_AREA in its asic_config.tcl, or make the design smaller.")
+        lines.append("Give the lab a larger die with DIE_AREA in its lab_asic_config.tcl, or make the design smaller.")
         return Error(step, "the design is too large for the die", lines, see)
 
     if step == "Checker.DisconnectedPins":

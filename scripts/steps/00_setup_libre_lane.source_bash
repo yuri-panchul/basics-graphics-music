@@ -105,7 +105,7 @@ librelane_read_sysctl ()
 
 librelane_has_results ()
 {
-       [ -f "$librelane_design_dir/config.tcl" ]  \
+       [ -f "$librelane_design_dir/asic_config.tcl" ]  \
     && [ -n "$(ls -A "$librelane_design_dir/runs" 2> /dev/null)" ]
 }
 
@@ -762,18 +762,18 @@ librelane_synthesize_for_asic ()
 
     #-------------------------------------------------------------------------
 
-    # config.tcl, and asic_top.sdc, the timing constraints it names
+    # asic_config.tcl, and asic_top.sdc, the timing constraints it names
     cp "$script_dir/asic/"*.{tcl,sdc} "$design_dir"
 
-    # config.tcl sources the lab's asic_config.tcl at its end,
+    # asic_config.tcl sources the lab's lab_asic_config.tcl at its end,
     # so that the lab's file holds only what differs, such as DIE_AREA
 
-    if [ -f ../asic_config.tcl ]
+    if [ -f ../lab_asic_config.tcl ]
     then
-        cp ../asic_config.tcl "$design_dir"
+        cp ../lab_asic_config.tcl "$design_dir"
     fi
 
-    # config.tcl reads the sources in the order of the lab's sv_file_list.f,
+    # asic_config.tcl reads the sources in the order of the lab's sv_file_list.f,
     # as the simulation does, so that packages come before their users
 
     if [ -f ../sv_file_list.f ]
@@ -781,7 +781,7 @@ librelane_synthesize_for_asic ()
         cp ../sv_file_list.f "$design_dir"
     fi
 
-    # config.tcl searches for include files also in the lab's directory
+    # asic_config.tcl searches for include files also in the lab's directory
     # and its cpu subdirectory, as the simulation does, see the comment
     # there. The run directory is the current one, inside the lab's.
 
@@ -814,7 +814,7 @@ librelane_synthesize_for_asic ()
     # As in the simulation and the FPGA synthesis, the lab can use the
     # modules and include files of labs/common and peripherals. A file
     # of the lab replaces the one of the same name. library_files.txt
-    # lists the files copied from there, and config.tcl reads only those
+    # lists the files copied from there, and asic_config.tcl reads only those
     # of them that the lab uses.
 
     for f in "$lab_dir/common"/*.{sv,svh} "$peripheral_dir"/*.{sv,svh}
@@ -878,10 +878,10 @@ librelane_synthesize_for_asic ()
     then
         run_librelane --flow Classic --run-tag "$run_tag"  \
             --overwrite --to Yosys.JsonHeader              \
-            "$design_dir/config.tcl" || status=$?
+            "$design_dir/asic_config.tcl" || status=$?
     else
         run_librelane --flow Classic --run-tag "$run_tag"  \
-            "$design_dir/config.tcl" || status=$?
+            "$design_dir/asic_config.tcl" || status=$?
     fi
 
     popd > /dev/null
@@ -906,7 +906,7 @@ librelane_synthesize_for_asic ()
             run_librelane --flow Classic --run-tag "$run_tag"  \
                 --from Checker.YosysSynthChecks                \
                 --skip Checker.YosysSynthChecks                \
-                "$design_dir/config.tcl" || status=$?
+                "$design_dir/asic_config.tcl" || status=$?
 
             popd > /dev/null
         else
@@ -1015,6 +1015,6 @@ run_librelane_layout_viewer ()
     fi
 
     pushd "$design_dir" > /dev/null
-    run_librelane --last-run --flow $flow ./config.tcl
+    run_librelane --last-run --flow $flow ./asic_config.tcl
     popd > /dev/null
 }

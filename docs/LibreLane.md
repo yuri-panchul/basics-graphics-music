@@ -32,9 +32,9 @@ On Windows, the scripts do the same inside WSL2. On macOS, you install LibreLane
   | The SkyWater 130 nm PDK in `~/.ciel`, downloaded by the first run | 0.34 GB | 2.2 GB |
   | One run of `1_06_binary_counter` | | about 0.3 GB |
 
-  A run is large because a lab gets a 0.5 mm × 0.5 mm die, unless its own `asic_config.tcl` sets
-  another size (see [The die size](#the-die-size)), and the filler cells of the empty area take
-  most of the space.
+  A run is large because a lab gets a 0.5 mm × 0.5 mm die, unless its own `lab_asic_config.tcl`
+  sets another size (see [The die size](#the-die-size)), and the filler cells of the empty area
+  take most of the space.
 
 ## On Linux
 
@@ -206,11 +206,11 @@ root of the package deletes the whole `librelane_designs` directory.
 
 ## The die size
 
-`scripts/asic/config.tcl` gives every lab a die of 0.5 mm × 0.5 mm. A lab can change this and
-other LibreLane settings in its own `asic_config.tcl`, next to its scripts.
-`07_synthesize_for_asic.bash` copies the file next to `config.tcl`, which sources it at its end,
-so the file holds only what differs. For example,
-`labs/1_basics/1_01_and_or_not_xor_de_morgan/asic_config.tcl` has:
+`scripts/asic/asic_config.tcl` gives every lab a die of 0.5 mm × 0.5 mm. A lab can change this
+and other LibreLane settings in its own `lab_asic_config.tcl`, next to its scripts.
+`07_synthesize_for_asic.bash` copies the file into `librelane_designs/<lab>`, next to the copy of
+`scripts/asic/asic_config.tcl`, which sources it at its end, so the file holds only what differs.
+For example, `labs/1_basics/1_01_and_or_not_xor_de_morgan/lab_asic_config.tcl` has:
 
 ```
 set ::env(DIE_AREA) {0 0 50 50}
@@ -269,7 +269,7 @@ files of the lab, but do not use the module, since their top modules are `tb` an
 ## The clocks
 
 The chip has two clocks: `clk`, and `slow_clk` if `asic_top` has this input, as the default
-one does. `config.tcl` sets `CLOCK_PORT` to both, and the timing constraints,
+one does. `scripts/asic/asic_config.tcl` sets `CLOCK_PORT` to both, and the timing constraints,
 `scripts/asic/asic_top.sdc`, give each a clock with the period below, so the flip-flops on
 `slow_clk` get a clock tree and timing checks too. The default constraints of LibreLane,
 `base.sdc`, give a clock only to the first port in `CLOCK_PORT`.
@@ -282,31 +282,33 @@ the flip-flops on `slow_clk` and from them to the outputs are not timed either.
 
 ## The clock period
 
-The timing checks use the clock frequency that the design assumes: `config.tcl` takes the
-parameter `clk_mhz` of `asic_top`, which it passes to `lab_top`, and sets the clock period,
-`CLOCK_PERIOD`, to 1000 / `clk_mhz` ns, 20 ns for the default 50 MHz. Both clocks get this
-period. A lab can set another `CLOCK_PERIOD` in its `asic_config.tcl`.
+The timing checks use the clock frequency that the design assumes:
+`scripts/asic/asic_config.tcl` takes the parameter `clk_mhz` of `asic_top`, which it passes to
+`lab_top`, and sets the clock period, `CLOCK_PERIOD`, to 1000 / `clk_mhz` ns, 20 ns for the
+default 50 MHz. Both clocks get this period. A lab can set another `CLOCK_PERIOD` in its own
+`lab_asic_config.tcl`.
 
 ## The order of the source files
 
 `07_synthesize_for_asic.bash` copies the sources of the lab, its subdirectories included, into one
 `src` directory. If the lab has `sv_file_list.f`, as the simulation and Vivado use, the script
-copies it too, and `config.tcl` passes the files it lists to LibreLane first, in its order and
-without `tb.sv`, so that a package comes before the files that use it. The other files follow in
-sorted order, as the simulation of a lab without the list reads them.
+copies it too, and `scripts/asic/asic_config.tcl` passes the files it lists to LibreLane first,
+in its order and without `tb.sv`, so that a package comes before the files that use it. The other
+files follow in sorted order, as the simulation of a lab without the list reads them.
 
 The script also copies the `.sv` and `.svh` files of `labs/common` and `peripherals`, which the
 simulation and the FPGA synthesis read as well, except those that a file of the lab with the same
-name replaces, and lists them in `library_files.txt`. Of these `.sv` files, `config.tcl` passes to
-LibreLane only those that define a module the lab instantiates or a package it names, directly or
-through other such files, so that the lint does not warn about the files the lab does not use.
+name replaces, and lists them in `library_files.txt`. Of these `.sv` files,
+`scripts/asic/asic_config.tcl` passes to LibreLane only those that define a module the lab
+instantiates or a package it names, directly or through other such files, so that the lint does
+not warn about the files the lab does not use.
 
 An include file is searched for in `src` first, then, as in the simulation
 (`iverilog -I .. -I ../cpu`) and in Quartus (`SEARCH_PATH ../cpu`), in the lab's directory and
-its `cpu` subdirectory: `config.tcl` sets `VERILOG_INCLUDE_DIRS` to these three, with the lab's
-directory from `lab_dir.txt`, which the script writes. So an include with the name of a
-subdirectory, such as `` `include "cpu/yrv_mcu.vh" `` of `5_4_yrv`, works although `src` is
-flat.
+its `cpu` subdirectory: `scripts/asic/asic_config.tcl` sets `VERILOG_INCLUDE_DIRS` to these
+three, with the lab's directory from `lab_dir.txt`, which the script writes. So an include with
+the name of a subdirectory, such as `` `include "cpu/yrv_mcu.vh" `` of `5_4_yrv`, works although
+`src` is flat.
 
 ## Waiving problems of the synthesis checks
 
@@ -417,14 +419,14 @@ also describes Nix, the best option for regular use, and Docker. Any installatio
 
 ## Known limitations
 
-* The flow reads the sources with slang (`USE_SLANG` in `scripts/asic/config.tcl`), which
+* The flow reads the sources with slang (`USE_SLANG` in `scripts/asic/asic_config.tcl`), which
   reads the whole SystemVerilog language. It is stricter than the built-in front end of Yosys:
   for example, it rejects an identifier used before its declaration and an index outside a
   vector, such as `gpio [38]` when `asic_top.sv` gives `lab_top` 8 GPIO bits.
 * By default, slang puts all the modules into one, and it cannot do it with a connection of
   `inout` ports, such as `gpio` of `lab_top` in `asic_top.sv`
   ([yosys-slang issue #143](https://github.com/povik/yosys-slang/issues/143)). So the flow
-  passes slang `--best-effort-hierarchy` (`SLANG_ARGUMENTS` in `scripts/asic/config.tcl`):
+  passes slang `--best-effort-hierarchy` (`SLANG_ARGUMENTS` in `scripts/asic/asic_config.tcl`):
   slang keeps the modules, and Yosys puts them into one later in the synthesis. The first
   synthesis checks, those of `pre_synth_chk.rpt` in the synthesis step, come before that and see each
   module on its own.

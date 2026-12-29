@@ -2,7 +2,7 @@
 # the routing and the signoff timing checks. They are those of the default
 # constraints file of LibreLane 3.0.17, librelane/scripts/base.sdc, with
 # one change: every port in CLOCK_PORT gets a clock, not only the first.
-# config.tcl puts slow_clk there too if asic_top has this input, so that
+# asic_config.tcl puts slow_clk there too if asic_top has this input, so that
 # the flip-flops of lab_top on slow_clk get a clock tree and timing checks.
 
 # Each clock has the period CLOCK_PERIOD. On the FPGA boards, slow_clk
