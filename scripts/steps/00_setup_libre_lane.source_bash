@@ -609,10 +609,7 @@ run_librelane ()
 
 #-----------------------------------------------------------------------------
 #
-#   After a run, 07 copies the main reports into the lab's run/asic_reports,
-#   so that a student does not need to search the LibreLane run directory:
-#   the RTL errors and warnings, the timing summaries and the critical
-#   paths, the area, and summary.txt with the result at a glance.
+#   The directory of a step of the run, such as yosys-synthesis.
 #   The numbers of the step directories change between LibreLane
 #   versions, so the steps are found by name.
 #
@@ -630,16 +627,6 @@ librelane_step_dir ()
             return
         fi
     done
-}
-
-#-----------------------------------------------------------------------------
-
-librelane_copy_report ()
-{
-    if [ -f "$1" ]
-    then
-        cp "$1" "$2"
-    fi
 }
 
 #-----------------------------------------------------------------------------
@@ -713,372 +700,33 @@ librelane_unwaived_check_problems ()
 }
 
 #-----------------------------------------------------------------------------
-
-librelane_rtl_lint_messages ()
-{
-    # A Verilator message starts with % and goes on until the next one,
-    # or until the statistics at the end, which start with "- ".
-    # Keep all the errors and the warnings about the design's sources,
-    # not the ones about LibreLane's models of the standard cells.
-
-    awk -v src="$2/src/" '
-        /^%/  { keep = /^%Error/ || index($0, src) }
-        /^- / { keep = 0 }
-        keep
-    ' "$1" | sed "s|$2/||g"
-}
-
-#-----------------------------------------------------------------------------
-
-librelane_rtl_synthesis_messages ()
-{
-    # Yosys warnings start with "Warning:", and its errors have "ERROR:"
-    # after the file name and the line number, if there are any.
-    # The slang front end gives "<file>:<line>:<column>: error: ..."
-    # and "warning: ...", then Yosys stops with "ERROR: Compilation failed".
-
-    awk '/^Warning:|ERROR:|: error: |: warning: /' "$1" | sed "s|$2/||g"
-}
-
-#-----------------------------------------------------------------------------
 #
-#   The tables in the summary.rpt files of the STA steps separate their
-#   columns with the box-drawing character U+2502, \342\224\202 in UTF-8.
-#   After the spaces are removed, field 2 is the corner, field 3 the worst
-#   hold slack, field 6 the number of hold violations, field 8 the worst
-#   setup slack, field 9 the worst setup slack of the paths from flip-flop
-#   to flip-flop, field 11 the number of setup violations, and fields 13
-#   and 14 the numbers of max capacitance and max slew violations.
+#   After a run, also one that stops with an error, 07 writes the report
+#   for the designer into the lab's run directory, so that a student does
+#   not need to search the LibreLane run directory: the first error to fix,
+#   the numbers of the warnings, the area, the timing, the critical path
+#   and the logic depth, then the warnings themselves. It also copies there
+#   from the run the Verilog header and the netlist of the chip, the table
+#   of its cells and the picture of its layout. OpenROAD runs the script,
+#   since the logic depth needs the final layout, see the comment at the
+#   start of scripts/asic/asic_report.py.
 #
 #-----------------------------------------------------------------------------
 
-librelane_worst_corner ()
+librelane_report_name=asic_summary_report_for_front_end_rtl_designer
+
+# The files of the report in the lab's run directory
+librelane_report_files=("$librelane_report_name".{txt,html} asic_top.{vh,nl.v,png} odb-cellfrequencytables.log)
+
+#-----------------------------------------------------------------------------
+
+librelane_write_report ()
 {
-    awk -v field="$2" '
-        BEGIN { FS = "\342\224\202" }
+    # The last argument is empty when ASIC_LINT_ONLY is not set
 
-        { gsub(/ /, "") }
-
-        $2 != "" && $2 != "Overall" && $field ~ /^-?[0-9.]+$/ &&
-        (worst == "" || $field + 0 < min + 0) {
-            worst = $2
-            min   = $field
-        }
-
-        END { print worst }
-    ' "$1"
-}
-
-#-----------------------------------------------------------------------------
-
-librelane_timing ()
-{
-    # The slack of a design without such paths is 1e30 or more, which
-    # the table cuts to 1000000 and an ellipsis
-
-    awk -v when="$2" '
-        function slack(value)
-        {
-            return value ~ /^-?[0-9.]+$/ ? value " ns" : "no paths"
-        }
-
-        BEGIN { FS = "\342\224\202" }
-
-        { gsub(/ /, "") }
-
-        $2 == "Overall" {
-            printf "    %-20s %11s %11s %10s %11s %10s %8s %8s\n",
-                   when, slack($8), slack($9), $11, slack($3), $6, $14, $13
-        }
-    ' "$1"
-}
-
-#-----------------------------------------------------------------------------
-#
-#   The last lines of clock.rpt of each corner have OpenSTA's
-#   report_clock_min_period for the clock: the shortest clock period that
-#   its paths from flip-flop to flip-flop allow, such as
-#   "clk period_min = 6.56 fmax = 152.44". The largest of the corners
-#   limits the clock. A period of 0 means that the clock has no such paths.
-#
-#-----------------------------------------------------------------------------
-
-librelane_clock_periods ()
-{
-    local f
-    local -a reports=()
-
-    for f in "$1"/*/clock.rpt
-    do
-        if [ -f "$f" ]
-        then
-            reports+=("$f")
-        fi
-    done
-
-    if [ ${#reports[@]} = 0 ]
-    then
-        return
-    fi
-
-    awk '
-        $2 == "period_min" && $3 == "=" && $5 == "fmax" && $6 == "=" {
-            corner = FILENAME
-            sub(/\/clock\.rpt$/, "", corner)
-            sub(/.*\//, "", corner)
-
-            if (!($1 in period))
-                order[++n] = $1
-
-            if (!($1 in period) || $4 + 0 > period[$1] + 0)
-            {
-                period [$1] = $4
-                fmax   [$1] = $7
-                where  [$1] = corner
-            }
-        }
-
-        END {
-            for (i = 1; i <= n; i++)
-            {
-                clock = order[i]
-
-                if (period[clock] + 0 > 0)
-                    printf "    %-21s %s ns, %s MHz, at %s\n",
-                           clock, period[clock], fmax[clock], where[clock]
-                else
-                    printf "    %-21s no paths from flip-flop to flip-flop\n", clock
-            }
-        }
-    ' "${reports[@]}"
-}
-
-#-----------------------------------------------------------------------------
-#
-#   The critical path from flip-flop to flip-flop: the first such path in
-#   max.rpt, which is sorted by slack. Synthesis names the cells _1037_
-#   and so on, but the net on the Q output of a flip-flop in the netlist
-#   keeps the name of its register in the RTL. The netlist of synthesis
-#   comes first: when a flip-flop drives an output of the chip, the layout
-#   tools put a buffer there and rename the net on Q to net6 or the like.
-#   The cells keep their names, and a cell the final netlist adds has its
-#   name there. The output is the RTL names of the start and the end, the
-#   cell names, the clock and the slack.
-#
-#-----------------------------------------------------------------------------
-
-librelane_critical_path ()
-{
-    local report=$1 path start end clock slack f
-    local -a netlists=()
-
-    # awk formats the slack, since printf of Bash would read the number
-    # with the decimal separator of the locale
-
-    path=$(awk '
-        /^Startpoint: / { start = $2; start_sequential = /flip-flop|latch/ }
-
-        /^Endpoint: / {
-            end = $2
-            end_sequential = /flip-flop|latch/
-            clock = $NF
-            sub(/\)$/, "", clock)
-        }
-
-        / slack \((MET|VIOLATED)\)/ && start_sequential && end_sequential {
-            printf "%s %s %s %.4f\n", start, end, clock, $1
-            exit
-        }
-    ' "$report")
-
-    if [ -z "$path" ]
-    then
-        return
-    fi
-
-    read -r start end clock slack <<< "$path"
-
-    # ${@:2} is the arguments from the second one on, the netlists
-
-    for f in "${@:2}"
-    do
-        if [ -f "$f" ]
-        then
-            netlists+=("$f")
-        fi
-    done
-
-    if [ ${#netlists[@]} = 0 ]
-    then
-        netlists=(/dev/null)
-    fi
-
-    # An instance in the netlist goes from "<type> <name> (" to ");",
-    # with one pin per line, such as ".Q(\i_lab_top.cnt[3] ));".
-    # A flip-flop without the Q output keeps the name of its cell.
-
-    awk -v start="$start" -v end="$end" '
-        $2 == start || $2 == end { cell = $2 }
-
-        cell != "" && /\.Q\(/ && !(cell in name) {
-            net = $0
-            sub(/.*\.Q\( */, "", net)
-            sub(/ *\).*/, "", net)
-            sub(/^\\/, "", net)
-            name[cell] = net
-        }
-
-        cell != "" && /\);/ { cell = "" }
-
-        function show(label, cell)
-        {
-            if (name[cell] != "")
-                printf "    %-21s %s (cell %s)\n", label, name[cell], cell
-            else
-                printf "    %-21s cell %s\n", label, cell
-        }
-
-        END {
-            show("from", start)
-            show("to", end)
-        }
-    ' "${netlists[@]}"
-
-    printf "    %-21s %s\n"    "clock" "$clock"
-    printf "    %-21s %s ns\n" "slack" "$slack"
-}
-
-#-----------------------------------------------------------------------------
-
-librelane_area ()
-{
-    # All the areas and the cell counts of metrics.json, which has
-    # one "key": value pair per line. The areas are in square micrometers.
-
-    awk -F '"' '/"design__(die|core)__(area|bbox)"|"design__instance__(count|area|utilization)/ {
-        value = $3
-        sub(/^: */, "", value)
-        sub(/,$/, "", value)
-
-        if (value == "")
-            value = $4
-
-        printf "%-60s %s\n", $2, value
-    }' "$1"
-}
-
-#-----------------------------------------------------------------------------
-
-librelane_area_summary ()
-{
-    # The cells of the design itself are the ones without the fill,
-    # tap and end cap cells that every layout has
-
-    awk -F '"' '
-        {
-            value = $3
-            gsub(/[:, ]/, "", value)
-            metric[$2] = value
-        }
-
-        /"design__instance__(count|area)__class:/ && $2 !~ /class:(fill|tap|endcap)/ {
-            class = $2
-            sub(/.*class:/, "", class)
-
-            if (!(class in seen))
-            {
-                seen[class] = 1
-                found[++classes] = class
-            }
-
-            if ($2 ~ /__area__/)
-            {
-                area += value
-                class_area[class] = value
-            }
-            else
-            {
-                count += value
-                class_count[class] = value
-            }
-        }
-
-        function show(class,    name, note)
-        {
-            name = class in names ? names[class] : class
-            gsub(/_/, " ", name)
-            note = ""
-
-            if (class == "timing_repair_buffer")
-            {
-                if (metric["design__instance__count__setup_buffer"] + 0 > 0)
-                    note = note ", " metric["design__instance__count__setup_buffer"] " for setup"
-
-                if (metric["design__instance__count__hold_buffer"] + 0 > 0)
-                    note = note ", " metric["design__instance__count__hold_buffer"] " for hold"
-
-                sub(/^, /, "  ", note)
-            }
-
-            printf "    %-24s %5d %9.1f%s\n", name, class_count[class], class_area[class], note
-            shown[class] = 1
-        }
-
-        END {
-            names["multi_input_combinational_cell"] = "logic"
-            names["inverter"]                       = "inverters"
-            names["sequential_cell"]                = "flip-flops and latches"
-            names["timing_repair_buffer"]           = "timing repair buffers"
-            names["clock_buffer"]                   = "clock buffers"
-            names["clock_gate_cell"]                = "clock gates"
-            names["buffer"]                         = "other buffers"
-            names["antenna_cell"]                   = "antenna diodes"
-
-            order = "multi_input_combinational_cell inverter sequential_cell " \
-                    "timing_repair_buffer clock_buffer clock_gate_cell buffer antenna_cell"
-
-            printf "%-25s %s square micrometers\n", "Die area:",
-                   metric["design__die__area"]
-
-            printf "%-25s %s square micrometers\n", "Core area:",
-                   metric["design__core__area"]
-
-            printf "%-25s %d, %.1f square micrometers, %.1f%% of the core\n",
-                   "Standard cells:",
-                   metric["design__instance__count__stdcell"],
-                   metric["design__instance__area__stdcell"],
-                   100 * metric["design__instance__utilization"]
-
-            printf "%-25s %d, %.1f square micrometers\n",
-                   "Without fill and taps:", count, area
-
-            # The classes of these cells: the known ones in a fixed order,
-            # then the others in the order of metrics.json
-
-            if (classes > 0)
-            {
-                printf "\n    %-24s %5s %9s\n", "by class", "cells", "area"
-
-                split(order, known, " ")
-
-                for (i = 1; i in known; i++)
-                    if (known[i] in seen)
-                        show(known[i])
-
-                for (i = 1; i <= classes; i++)
-                    if (!(found[i] in shown))
-                        show(found[i])
-            }
-        }
-    ' "$1"
-}
-
-#-----------------------------------------------------------------------------
-
-librelane_logic_depth ()
-{
     local -a command=(openroad -exit -no_splash -no_init -python
-                      "$script_dir/asic/logic_depth.py" "$1" "$2")
+                      "$script_dir/asic/asic_report.py"
+                      "$1" "$PWD" "$2" "$3" "${ASIC_LINT_ONLY-}")
 
     case "${librelane_runner-}" in
         path     ) "${command[@]}"                          ;;
@@ -1091,336 +739,12 @@ librelane_logic_depth ()
 
 #-----------------------------------------------------------------------------
 
-librelane_report_summary ()
-{
-    local run_dir=$1 reports_dir=$2 status=$3 f name text step corner total kept
-    local yosys=Synthesis:
-
-    printf "LibreLane run of %s\n%s\n\n" "$lab_name" "$run_dir"
-
-    if [ -n "${ASIC_LINT_ONLY-}" ]
-    then
-        yosys="Slang front end:"
-    fi
-
-    if [ "$status" = 0 ] && [ -n "${ASIC_LINT_ONLY-}" ]
-    then
-        printf "The sources passed the Verilator lint and the slang front end.\n"
-        printf "ASIC_LINT_ONLY stopped the run before synthesis.\n"
-    elif [ "$status" = 0 ]
-    then
-        printf "The flow finished.\n"
-    else
-        printf "The flow stopped in the step %s:\n\n"  \
-            "$(librelane_last_step "$run_dir")"
-
-        sed 's/^/    /' "$run_dir/error.log" 2> /dev/null || true
-    fi
-
-    printf "\n"
-
-    if [ -f "$reports_dir/lint_messages.txt" ]
-    then
-        awk '/^%Error/ && !/Exiting due to/ { e++ }
-             /^%Warning/                    { w++ }
-             END { printf "%-25s %d errors, %d warnings in the sources\n", "Lint:", e, w }'  \
-            "$reports_dir/lint_messages.txt"
-    fi
-
-    if [ -f "$reports_dir/synthesis_messages.txt" ]
-    then
-        # A slang error makes Yosys stop with "ERROR: Compilation failed",
-        # which is not counted again
-
-        awk -v name="$yosys"                                       \
-            '/: error: / || (/ERROR:/ && !/Compilation failed/) { e++ }
-             /Compilation failed/                              { failed = 1 }
-             /^Warning:|: warning: /                           { w++ }
-             END { if (failed && !e) e = 1
-                   printf "%-25s %d errors, %d warnings\n", name, e, w }'  \
-            "$reports_dir/synthesis_messages.txt"
-    fi
-
-    for name in before after
-    do
-        f=$reports_dir/synthesis_checks_${name}_mapping.rpt
-
-        if [ -f "$f" ]
-        then
-            awk -v name="Checks $name mapping:"  \
-                '/^Found and reported/ { printf "%-25s %s problems\n", name, $4 }' "$f"
-        fi
-    done
-
-    step=$(librelane_step_dir "$run_dir" yosys-synthesis)
-
-    if    [ -f "$reports_dir/asic_waivers.txt"   ]  \
-       && [ -f "$step/reports/pre_synth_chk.rpt" ]  \
-       && [ -f "$step/reports/chk.rpt"           ]
-    then
-        # awk counts here because grep -c fails when it counts 0 lines,
-        # which stops the script under "set -e"
-
-        total=$(awk '/^Warning:/ { n++ } END { print n + 0 }'  \
-                    "$step/reports/pre_synth_chk.rpt" "$step/reports/chk.rpt")
-
-        kept=$(librelane_unwaived_check_problems  \
-                   "$reports_dir/asic_waivers.txt" "$run_dir" | awk 'END { print NR }')
-
-        printf "%-25s %d of %d problems, in asic_waivers.txt\n"  \
-            "Checks waived:" $((total - kept)) $total
-    fi
-
-    if [ -f "$reports_dir/area_after_synthesis.rpt" ]
-    then
-        awk '/Chip area for module/ {
-                 printf "%-25s %s square micrometers\n", "Area after synthesis:", $NF
-             }' "$reports_dir/area_after_synthesis.rpt"
-    fi
-
-    if [ -f "$reports_dir/timing_before_layout_summary.rpt" ]
-    then
-        printf "\nTiming, worst of all corners:\n\n"
-
-        printf "    %-20s %11s %11s %10s %11s %10s %8s %8s\n"              \
-               "" "all paths" "reg to reg" "setup" "hold" "hold" "max" "max"  \
-               "" "setup slack" "setup slack" "violations" "slack"            \
-               "violations" "slew" "cap"
-
-        librelane_timing "$reports_dir/timing_before_layout_summary.rpt" "before placement"
-    fi
-
-    if [ -f "$reports_dir/timing_summary.rpt" ]
-    then
-        librelane_timing "$reports_dir/timing_summary.rpt" "after routing"
-    fi
-
-    # The limits of a pipeline: the shortest clock period of each clock,
-    # and the critical path from flip-flop to flip-flop, at the corner
-    # with the worst slack of such paths
-
-    step=$(librelane_step_dir "$run_dir" openroad-stapostpnr)
-
-    if [ -n "$step" ] && [ -f "$step/summary.rpt" ]
-    then
-        text=$(librelane_clock_periods "$step")
-
-        if [ -n "$text" ]
-        then
-            printf "\nShortest clock period, paths from flip-flop to flip-flop after routing:\n\n"
-            printf "%s\n" "$text"
-        fi
-
-        corner=$(librelane_worst_corner "$step/summary.rpt" 9)
-
-        if [ -n "$corner" ] && [ -f "$step/$corner/max.rpt" ]
-        then
-            text=$(librelane_critical_path "$step/$corner/max.rpt"                       \
-                       "$(librelane_step_dir "$run_dir" yosys-synthesis)/asic_top.nl.v"  \
-                       "$run_dir/final/nl/asic_top.nl.v")
-
-            if [ -n "$text" ]
-            then
-                printf "\nCritical path from flip-flop to flip-flop after routing, at %s:\n\n"  \
-                    "$corner"
-
-                printf "%s\n" "$text"
-            fi
-        fi
-    fi
-
-    if [ -f "$reports_dir/logic_depth.rpt" ]
-    then
-        printf "\n"
-
-        awk '/^Deepest path:/ { sub(/^Deepest path: */, "")
-                                printf "%-25s %s\n", "Logic depth:", $0 }'  \
-            "$reports_dir/logic_depth.rpt"
-    fi
-
-    # A run that ASIC_LINT_ONLY stops has final/metrics.json too,
-    # but without the areas
-
-    if [ -f "$run_dir/final/metrics.json" ] && [ -z "${ASIC_LINT_ONLY-}" ]
-    then
-        printf "\n"
-        librelane_area_summary "$run_dir/final/metrics.json"
-    fi
-
-    # LibreLane marks the results with the symbols U+2705 and U+10102,
-    # which many terminal fonts lack, so the summary keeps only the ASCII
-    # text. With LC_ALL=C, awk sees each of their bytes as a character
-    # outside the range from the space to the tilde.
-
-    if [ -f "$reports_dir/manufacturability.rpt" ]
-    then
-        printf "\n"
-
-        LC_ALL=C awk                                                    \
-            '/^\* /          { name = substr($0, 3); next }
-             name != "" && NF { gsub(/[^ -~]/, ""); sub(/ +$/, "")
-                                printf "%-25s %s\n", name ":", $0
-                                name = "" }'                           \
-            "$reports_dir/manufacturability.rpt"
-    fi
-
-    printf "\nThe files here:\n\n"
-
-    for f in "$reports_dir"/*
-    do
-        name=$(basename "$f")
-
-        case $name in
-            summary.txt              ) continue                                         ;;
-            asic_waivers.txt         ) text="the waived problems of the checks"         ;;
-            error.log                ) text="the errors of the run"                     ;;
-            warning.log              ) text="the warnings of the run"                   ;;
-            flow.log                 ) text="all the messages of the run"               ;;
-            lint_messages.txt        ) text="Verilator lint messages about the sources" ;;
-            synthesis_messages.txt   ) text="Yosys errors and warnings"                 ;;
-            synthesis_checks_*       ) text="undriven wires, logic loops and so on"     ;;
-            latches.rpt              ) text="the latches Yosys inferred"                ;;
-            area_after_synthesis.rpt ) text="the cells and their area after synthesis"  ;;
-            logic_depth.rpt          ) text="the logic depth of the timing paths"       ;;
-            timing_before_layout_*   ) text="timing before placement"                   ;;
-            timing_*                 ) text="timing after routing"                      ;;
-            area.txt                 ) text="the areas and cell counts after routing"   ;;
-            metrics.json             ) text="all the metrics of the run"                ;;
-            manufacturability.rpt    ) text="the antenna, LVS and DRC results"          ;;
-            *                        ) text=                                            ;;
-        esac
-
-        case $name in
-            *_summary.rpt     ) text="$text, every corner"                      ;;
-            *_setup_paths_*   ) text="$text, setup paths of the worst corner"   ;;
-            *_hold_paths_*    ) text="$text, hold paths of the worst corner"    ;;
-        esac
-
-        printf "    %-55s %s\n" "$name" "$text"
-    done
-}
-
-#-----------------------------------------------------------------------------
-
-librelane_copy_reports ()
-{
-    local run_dir=$1 reports_dir=$2 status=$3
-    local design_dir=$librelane_design_dir
-    local corner f name sta step synth
-
-    mkdir -p "$reports_dir"
-
-    for f in error.log warning.log flow.log
-    do
-        librelane_copy_report "$run_dir/$f" "$reports_dir/$f"
-    done
-
-    librelane_copy_report ../asic_waivers.txt "$reports_dir/asic_waivers.txt"
-
-    # The RTL errors and warnings: from Verilator lint, then from Yosys.
-    # When synthesis did not start, Yosys stopped in the JSON header step.
-
-    step=$(librelane_step_dir "$run_dir" verilator-lint)
-
-    if [ -f "$step/verilator-lint.log" ]
-    then
-        librelane_rtl_lint_messages "$step/verilator-lint.log" "$design_dir"  \
-            > "$reports_dir/lint_messages.txt"
-    fi
-
-    synth=$(librelane_step_dir "$run_dir" yosys-synthesis)
-
-    if [ -z "$synth" ]
-    then
-        synth=$(librelane_step_dir "$run_dir" yosys-jsonheader)
-    fi
-
-    for f in "$synth"/yosys-*.log
-    do
-        if [ -f "$f" ]
-        then
-            librelane_rtl_synthesis_messages "$f" "$design_dir"  \
-                > "$reports_dir/synthesis_messages.txt"
-        fi
-    done
-
-    librelane_copy_report "$synth/reports/pre_synth_chk.rpt"  \
-        "$reports_dir/synthesis_checks_before_mapping.rpt"
-
-    librelane_copy_report "$synth/reports/chk.rpt"  \
-        "$reports_dir/synthesis_checks_after_mapping.rpt"
-
-    librelane_copy_report "$synth/reports/latch.rpt" "$reports_dir/latches.rpt"
-    librelane_copy_report "$synth/reports/stat.rpt"  "$reports_dir/area_after_synthesis.rpt"
-
-    # The timing: the summary of every corner, and the critical paths
-    # of the corners with the worst setup and the worst hold slack
-
-    for sta in staprepnr stapostpnr
-    do
-        step=$(librelane_step_dir "$run_dir" "openroad-$sta")
-
-        if ! [ -f "$step/summary.rpt" ]
-        then
-            continue
-        fi
-
-        if [ $sta = staprepnr ]
-        then
-            name=timing_before_layout
-        else
-            name=timing
-        fi
-
-        cp "$step/summary.rpt" "$reports_dir/${name}_summary.rpt"
-
-        corner=$(librelane_worst_corner "$step/summary.rpt" 8)
-
-        librelane_copy_report "$step/$corner/max.rpt"  \
-            "$reports_dir/${name}_setup_paths_$corner.rpt"
-
-        corner=$(librelane_worst_corner "$step/summary.rpt" 3)
-
-        librelane_copy_report "$step/$corner/min.rpt"  \
-            "$reports_dir/${name}_hold_paths_$corner.rpt"
-    done
-
-    # The area after placement and routing, and the other results,
-    # which a run that ASIC_LINT_ONLY stops does not have
-
-    f=$run_dir/final/metrics.json
-
-    if [ -f "$f" ] && [ -z "${ASIC_LINT_ONLY-}" ]
-    then
-        cp "$f" "$reports_dir"
-        librelane_area "$f" > "$reports_dir/area.txt"
-    fi
-
-    step=$(librelane_step_dir "$run_dir" misc-reportmanufacturability)
-    librelane_copy_report "$step/manufacturability.rpt" "$reports_dir/manufacturability.rpt"
-
-    # LibreLane does not report the logic depth, so OpenROAD reports it
-    # from the final layout, see scripts/asic/logic_depth.py
-
-    if [ -d "$run_dir/final/odb" ]
-    then
-        librelane_logic_depth "$run_dir" "$reports_dir/logic_depth.rpt"  \
-            > /dev/null 2>&1                                             \
-            || warning "OpenROAD could not report the logic depth"
-    fi
-
-    librelane_report_summary "$run_dir" "$reports_dir" "$status"  \
-        > "$reports_dir/summary.txt"
-}
-
-#-----------------------------------------------------------------------------
-
 librelane_synthesize_for_asic ()
 {
     local design_dir=$librelane_design_dir f name run_dir run_tag status=0 problems
 
-    # The reports go to the lab's run directory, the current one
-    local reports_dir=$PWD/asic_reports
+    # The report goes to the lab's run directory, the current one
+    local report=$PWD/$librelane_report_name
 
     # The lab's waivers are next to its scripts, see the comment
     # above librelane_unwaived_check_problems
@@ -1539,8 +863,11 @@ librelane_synthesize_for_asic ()
 
     run_dir=$design_dir/runs/$run_tag
 
-    # :? stops the script if reports_dir is empty, instead of removing from /
-    rm -rf "${reports_dir:?}"
+    # The report of the previous run, and asic_reports, where the earlier
+    # versions of this script copied the reports. :? stops the script
+    # if PWD is empty, instead of removing from /.
+
+    rm -rf "${PWD:?}/asic_reports" "${librelane_report_files[@]}"
 
     pushd "$design_dir" > /dev/null
 
@@ -1590,9 +917,20 @@ librelane_synthesize_for_asic ()
         fi
     fi
 
+    # The report goes also to log.txt of the lab, as the messages of the
+    # other steps do. OpenROAD's own messages go to the run directory.
+
     if [ -d "$run_dir" ]
     then
-        librelane_copy_reports "$run_dir" "$reports_dir" $status
+        librelane_write_report "$run_dir" $status "$waivers"  \
+            > "$run_dir/asic_report.log" 2>&1                  \
+            || warning "OpenROAD could not write the report, see"  \
+                       "\"$run_dir/asic_report.log\""
+
+        if [ -f "$report.txt" ]
+        then
+            cp "$report.txt" "$log"
+        fi
     fi
 
     # The tmp directory of the run has LibreLane's own copies of the
@@ -1606,23 +944,33 @@ librelane_synthesize_for_asic ()
 
     if [ $status != 0 ] && [ -d "$run_dir" ]
     then
-        error "LibreLane stopped with an error. The main reports"  \
-              "are in \"$reports_dir\", the whole run is in"       \
-              "\"$run_dir\""
+        error "LibreLane stopped with an error. See the report"  \
+              "\"$report.txt\" or \"$report.html\", the whole"  \
+              "run is in \"$run_dir\""
     elif [ $status != 0 ]
     then
         error "LibreLane stopped before it started the run"
     fi
 
+    # LibreLane does not stop on latches, and the report treats them as
+    # errors, as "Error at Yosys.Synthesis: ..." instead of "Stops at ..."
+
+    if [ -f "$report.txt" ] && grep -q "^Error at " "$report.txt"
+    then
+        error "$(grep -m 1 "^Error at " "$report.txt" | cut -d , -f 1)."  \
+              "See the report \"$report.txt\" or \"$report.html\","     \
+              "the whole run is in \"$run_dir\""
+    fi
+
     if [ -n "${ASIC_LINT_ONLY-}" ]
     then
         info "The sources passed the Verilator lint and the slang front"  \
-             "end. The reports are in \"$reports_dir\", the run is in"    \
-             "\"$run_dir\""
+             "end. The report is in \"$report.txt\" and"                  \
+             "\"$report.html\", the run is in \"$run_dir\""
     else
-        info "Done running the LibreLane flow. The main reports"  \
-             "are in \"$reports_dir\", the whole run is in"       \
-             "\"$run_dir\""
+        info "Done running the LibreLane flow. The report is in"       \
+             "\"$report.txt\" and \"$report.html\", the whole run is"  \
+             "in \"$run_dir\""
     fi
 }
 

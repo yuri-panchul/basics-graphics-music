@@ -7,9 +7,9 @@
 #
 #       ASIC_LINT_ONLY=1 ./07_synthesize_for_asic.bash
 #
-#   with the reports in its run/asic_reports and the messages of the check
-#   in its run/check_sources.log. At the end, the script prints a table of
-#   the results. JOBS sets how many labs are checked at once, 3 by default.
+#   with the report in its run/asic_summary_report_for_front_end_rtl_designer.txt
+#   and the messages of the check in its run/check_sources.log. At the end,
+#   the script prints a table of the results. JOBS sets how many labs are checked at once, 3 by default.
 #   The first lab is checked alone, with its messages on the terminal,
 #   so that 07 can ask to download LibreLane if it is not installed.
 #
@@ -31,13 +31,15 @@ info ()
 
 #-----------------------------------------------------------------------------
 
-# The old reports go first, so that the table cannot show the result
+report=run/asic_summary_report_for_front_end_rtl_designer.txt
+
+# The old report goes first, so that the table cannot show the result
 # of an earlier run when 07 stops before LibreLane starts
 
 check_lab ()
 {
     # :? stops the script if the directory is empty, instead of removing from /
-    rm -rf "${1:?}/run/asic_reports"
+    rm -f "${1:?}/$report"
     mkdir -p "$1/run"
 
     (
@@ -48,33 +50,43 @@ check_lab ()
 
 #-----------------------------------------------------------------------------
 
-# The first error of the lab: from Verilator, from slang or Yosys,
-# or the reason LibreLane gave for stopping
+# The first error of the lab: the first message under the line of the
+# report where the flow stops, or that line itself
 
 first_error ()
 {
-    local reports=$1/run/asic_reports
-
-    {
-        awk '/^%Error/ && !/Exiting due to/' "$reports/lint_messages.txt"
-        awk '/: error: /'                    "$reports/synthesis_messages.txt"
-        awk '/ERROR:/'                       "$reports/synthesis_messages.txt"
-        awk 'NF'                             "$reports/error.log"
-    } 2> /dev/null | head -n 1
+    awk '/^Stops at / { stops = 1; text = $0; next }
+         stops && /^    [^ ]/ { sub(/^ +/, ""); text = $0; exit }
+         stops && /^[^ ]/ { exit }
+         END { print text }' "$1/$report"
 }
 
 #-----------------------------------------------------------------------------
 
-# The numbers of errors and warnings of a summary.txt line, such as
-# "Lint:   0 errors, 8 warnings in the sources", as "0 E,   8 W"
+# The numbers of the errors and the warnings of a stage of the report, as
+# "0 E,   8 W". The report gives the errors only where the flow stops, such
+# as "Stops at Checker.LintErrors with an error: 2 lint errors", and the
+# warnings in lines such as "8 warnings at lint". A stage after the one
+# where the flow stops did not run, and it shows as "-".
 
 counts ()
 {
-    awk -v name="$1" 'index($0, name) == 1 {
-                          sub(/^[^:]*: */, ""); split($0, n, /[^0-9]+/)
-                          printf "%d E, %3d W", n[1], n[2]; found = 1
-                      }
-                      END { if (!found) printf "%-10s", "-" }' "$2"
+    awk -v stage="$1" -v steps="$2" -v later="$3" '
+        $0 ~ "^Stops at (" steps ") with an error: [0-9]+ " {
+            split($0, words, ": ")
+            errors = words[2] + 0
+        }
+
+        $0 ~ "^Stops at (" steps ") with an error"  { stopped = 1 }
+        $0 ~ "^Stops at (" later ") with an error"  { skipped = 1 }
+        $0 ~ "^[0-9]+ warnings? at " stage "$"     { warnings = $1 }
+
+        END {
+            if (skipped)
+                printf "%-10s", "-"
+            else
+                printf "%d E, %3d W", stopped && !errors ? 1 : errors, warnings
+        }' "$4"
 }
 
 #-----------------------------------------------------------------------------
@@ -129,7 +141,7 @@ printf "\n%-7s %-14s %-14s %s\n" Result Lint Slang Lab
 
 for lab in "${labs[@]}"
 do
-    summary=$lab/run/asic_reports/summary.txt
+    summary=$lab/$report
 
     # #$package_dir/ removes the directory of the repository from the start
     name=${lab#$package_dir/}
@@ -141,7 +153,7 @@ do
         continue
     fi
 
-    if grep -q "^The flow stopped" "$summary"
+    if grep -q "^Stops at " "$summary"
     then
         result=fails
     else
@@ -149,9 +161,10 @@ do
         passed=$((passed + 1))
     fi
 
-    printf "%-7s %-14s %-14s %s\n" $result                \
-        "$(counts "Lint:" "$summary")"                     \
-        "$(counts "Slang front end:" "$summary")" "$name"
+    printf "%-7s %-14s %-14s %s\n" $result                                              \
+        "$(counts lint "Verilator.Lint|Checker.Lint[A-Za-z]*" "^$" "$summary")"         \
+        "$(counts synthesis "Yosys.JsonHeader" "Verilator.Lint|Checker.Lint[A-Za-z]*"  \
+                  "$summary")" "$name"
 
     if [ $result = fails ]
     then

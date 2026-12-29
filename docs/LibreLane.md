@@ -142,42 +142,47 @@ steps.
 
 ## Where the results are
 
-After each run, `07_synthesize_for_asic.bash` copies the main reports into the lab's
-`run/asic_reports`, so you do not need to search the run directory. It does this also when the
-flow stops with an error, with the reports the run has made by then:
+After each run, also one that stops with an error, `07_synthesize_for_asic.bash` writes a
+report for the front-end RTL designer into the lab's `run` directory, so you do not need to search
+the run directory. The directory gets six files:
 
-* `summary.txt` gives the result at a glance: where the flow stopped and why, the numbers of lint
-  and synthesis errors and warnings, the worst slacks and violations before placement and after
-  routing, the deepest logic path, the areas, and the antenna, LVS and DRC results. It ends with
-  a list of the files. For a pipeline, it also has:
-  * the worst setup slack of the paths from flip-flop to flip-flop, next to that of all paths.
-    The inputs and the outputs have a delay of 20% of the clock period each, so a path from a
-    pin is often the worst, while the pipeline has time to spare;
-  * the shortest clock period that the paths from flip-flop to flip-flop allow, for each clock,
-    from OpenSTA's `report_clock_min_period` at the worst corner;
-  * the critical path from flip-flop to flip-flop, with the names of its start and end registers
-    in the RTL. Synthesis names the cells `_1037_` and so on, so the script takes the names from
-    the nets on the `Q` outputs of the flip-flops in the final netlist;
-  * the area after routing by class: the logic, the flip-flops, the buffers that the flow adds
-    for timing (with the number of hold buffers), and the clock buffers.
-* `lint_messages.txt` has the Verilator errors and the warnings about the lab's sources, without
-  the warnings about LibreLane's models of the standard cells. `synthesis_messages.txt` has the
-  errors and warnings of slang and Yosys, and `synthesis_checks_*.rpt` the problems that stop the flow after
-  synthesis, such as wires without a driver.
-* `timing_summary.rpt` has the timing after routing for every corner, and
-  `timing_setup_paths_<corner>.rpt` and `timing_hold_paths_<corner>.rpt` the critical paths of
-  the corners with the worst setup and the worst hold slack. The `timing_before_layout_*` files
-  are the same before placement.
-* `logic_depth.rpt` has the logic depth of the timing paths after routing: the deepest path, with
-  and without the buffers and inverters, and histograms of the number of the timing endpoints by
-  their depth. LibreLane does not report it, so the script runs OpenROAD's
-  `report_logic_depth_histogram` on the final layout, see `scripts/asic/logic_depth.py`.
-* `area_after_synthesis.rpt` has the cells and their area after synthesis, and `area.txt` the
-  areas and the cell counts after routing. `metrics.json` has all the metrics of the run.
-* `error.log`, `warning.log` and `flow.log` are the messages of the whole run.
+* `asic_summary_report_for_front_end_rtl_designer.txt`, which also goes into the lab's
+  `log.txt`, has only what you need to act on:
+  * the run directory;
+  * the first error to fix: the step where the flow stops and why, with the messages, or a file
+    of the run that explains it. Errors that do not depend on one another, such as all the lint
+    errors, or the checks after the layout, are listed together, to fix them in one rerun.
+    Latches are errors too: LibreLane does not stop on them, but the script then fails;
+  * the numbers of the warnings by stage, such as `8 warnings at lint`;
+  * the area: the die, the chip core, the cells of the design without the fill and tap cells,
+    with their share of the core, and their number. A flow that stops before the layout gives
+    the area after synthesis;
+  * the timing: the target clock period, `CLOCK_PERIOD`, and the shortest clock period that
+    the paths from flip-flop to flip-flop allow, for each clock, from OpenSTA's
+    `report_clock_min_period` at the worst corner, and the worst
+    setup slack before placement and after routing. The inputs and the outputs have a delay of
+    20% of the clock period each, so a path from a pin is often the worst, while the pipeline
+    has time to spare. Hold violations, if any, with the report that shows them;
+  * the critical path from flip-flop to flip-flop, with the names of its start and end
+    registers in the RTL. Synthesis names the cells `_1037_` and so on, so the script takes the
+    names from the nets on the `Q` outputs of the flip-flops in the netlists;
+  * the logic depth after routing: the deepest path, with and without the buffers and inverters,
+    one such path, and histograms of the number of the timing endpoints by their depth.
+    LibreLane does not report it, so the script runs OpenROAD's `report_logic_depth_histogram`
+    on the final layout;
+  * the list of the six files, and at the end the warnings themselves: of the lint, of
+    synthesis, the waived problems of the synthesis checks, and of the timing after routing.
+* `asic_summary_report_for_front_end_rtl_designer.html` has the same, with the histograms as
+  bars and the picture of the layout. Click the picture to open it in a new tab and zoom into it.
+* `asic_top.vh`, the chip as an empty module with its ports.
+* `asic_top.nl.v`, the netlist of the final layout, without the power pins.
+* `odb-cellfrequencytables.log`, the numbers of the cells by type, by function and by library.
+* `asic_top.png`, the picture of the layout.
 
-The directory is emptied at the start of each run, and `01_clean.bash` deletes it with the rest
-of `run`.
+A run that stops before the layout has only the two reports. OpenROAD writes them, with the
+script `scripts/asic/asic_report.py`, and its own messages go to `asic_report.log` in the run
+directory. The files are deleted at the start of each run, and `01_clean.bash` deletes them with
+the rest of `run`.
 
 Each run of `07_synthesize_for_asic.bash` also makes a new directory
 `librelane_designs/<lab>/runs/RUN_<date>_<time>`:
@@ -215,7 +220,8 @@ cells, the whole flow takes about 1.5 minutes on a 50 µm × 50 µm die, instead
 on the default 0.5 mm × 0.5 mm and about 21 minutes on 1 mm × 1 mm.
 
 The die must leave room for the placement: the placer aims at a density of 45%, so keep the core
-area at least about three times the area of the cells in `run/asic_reports/area_after_synthesis.rpt`.
+area at least about three times the area of the design after synthesis. When the die is too small,
+the report gives both areas.
 It must also leave room for the power grid: on 40 µm × 40 µm, the flow stops in
 `OpenROAD.GeneratePDN` with `PDN-0185 Insufficient width ... to add straps`, because the first
 power straps of sky130 are about 16 µm inside the core.
@@ -229,8 +235,8 @@ ASIC_LINT_ONLY=1 ./07_synthesize_for_asic.bash
 ```
 
 The script prepares the sources as for a whole run, and LibreLane stops after the Verilator lint
-and the slang front end of Yosys, steps 1–5, in about 10 seconds. `run/asic_reports` gets
-`lint_messages.txt`, `synthesis_messages.txt` and `summary.txt`. Each such run replaces the
+and the slang front end of Yosys, steps 1–5, in about 10 seconds, and writes the two reports
+into `run`, with the errors and the warnings of the lint and of slang. Each such run replaces the
 previous one, `librelane_designs/<lab>/runs/LINT`.
 
 To check every lab of the repository, or the labs under the given directories:
@@ -309,11 +315,11 @@ single problems, so `07_synthesize_for_asic.bash` does it:
 
 * The flow stops at the checks as before.
 * If the file waives every problem they found, the script continues the same run after the
-  checks, and `summary.txt` says how many problems were waived.
+  checks, and the report lists the waived problems among the warnings.
 * If any problem is not waived, the run stays stopped and the script prints the problems that
   are not waived.
 
-Each line of the file is a part of one problem's message from `synthesis_checks_*.rpt`, matched
+Each line of the file is a part of one problem's message from the report, matched
 as a fixed string. Empty lines and lines that start with `#` are ignored. For example, from
 `labs/1_basics/1_01_and_or_not_xor_de_morgan/asic_waivers.txt`:
 
@@ -418,5 +424,5 @@ also describes Nix, the best option for regular use, and Docker. Any installatio
   ([yosys-slang issue #143](https://github.com/povik/yosys-slang/issues/143)). So the flow
   passes slang `--best-effort-hierarchy` (`SLANG_ARGUMENTS` in `scripts/asic/config.tcl`):
   slang keeps the modules, and Yosys puts them into one later in the synthesis. The first
-  synthesis checks, "Checks before mapping" in `summary.txt`, come before that and see each
+  synthesis checks, those of `pre_synth_chk.rpt` in the synthesis step, come before that and see each
   module on its own.
