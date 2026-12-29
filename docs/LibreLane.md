@@ -170,7 +170,9 @@ the run directory. The directory gets six files:
     one such path, and histograms of the number of the timing endpoints by their depth.
     LibreLane does not report it, so the script runs OpenROAD's `report_logic_depth_histogram`
     on the final layout;
-  * the list of the six files, and at the end the warnings themselves: of the lint, of
+  * the list of the six files, then the reports of OpenSTA with the top critical paths, `max.rpt`,
+    of each corner before placement and after routing, with the worst setup slack of the
+    corner, and at the end the warnings themselves: of the lint, of
     synthesis, the waived problems of the synthesis checks, and of the timing after routing.
 * `asic_summary_report_for_front_end_rtl_designer.html` has the same, with the histograms as
   bars and the picture of the layout. Click the picture to open it in a new tab and zoom into it.

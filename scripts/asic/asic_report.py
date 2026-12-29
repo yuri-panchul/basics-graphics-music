@@ -878,6 +878,26 @@ def collect(run):
     r["setup_post"] = worst(post, "timing__setup__ws") if sta else None
     r["hold"] = None
 
+    # The reports of OpenSTA with the top critical paths of each corner,
+    # max.rpt, before placement and after routing, with the worst setup
+    # slack of the corner
+
+    r["path_files"] = []
+
+    for step, metrics, when in (("openroad-staprepnr", pre, "before placement"),
+                                ("openroad-stapostpnr", post, "after routing")):
+        directory = run.step_dir(step)
+        slacks = corners(metrics, "timing__setup__ws")
+        found = []
+
+        for path in sorted(glob.glob(os.path.join(directory, "*", "max.rpt"))) if directory else []:
+            slack = slacks.get(os.path.basename(os.path.dirname(path)))
+            text = slack_text(slack) if slack is not None else ""
+            found.append((path, "worst setup slack " + text if text.endswith(" ns") else text))
+
+        if found:
+            r["path_files"].append((when, found))
+
     # The hold violations, when the errors do not have them already
 
     hold_error = any(error.step == "Checker.HoldViolations" for error in r["errors"])
@@ -1018,13 +1038,14 @@ def text_report(r, files):
     elif depth:
         out += ["Logic depth: no timing paths", ""]
 
-    out += ["Files", ""]
-    width = max(len(f) for f in files)
+    sections = [("Files in run subdirectory", [(path, file_text(path)) for path in files])]
+    sections += [(f"Files with top critical paths {when}", found) for when, found in r["path_files"]]
 
-    for path in files:
-        out.append(f"    {path:<{width}}  {file_text(path)}")
-
-    out.append("")
+    for title, found in sections:
+        width = max(len(path) for path, _ in found)
+        out += [title, ""]
+        out += [f"    {path:<{width}}  {text}".rstrip() for path, text in found]
+        out.append("")
 
     for _, title, lines, n in r["warnings"]:
         if n:
@@ -1055,31 +1076,36 @@ body { margin: 0; background: var(--bg); color: var(--fg);
        font: 15px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
 main { max-width: 62rem; margin: 0 auto; padding: 1.5rem 1rem 3rem; }
 h1 { font-size: 1.5rem; margin: 0 0 0.25rem; }
-h2 { font-size: 1.15rem; margin: 2rem 0 0.5rem; padding-bottom: 0.25rem; border-bottom: 1px solid var(--line); }
+h2 { font-size: 1.15rem; margin: 2rem 0 0.5rem; }
 h3 { font-size: 1rem; margin: 1.25rem 0 0.5rem; }
 a { color: var(--bar); }
 code, pre, .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.85rem; }
 .run { color: var(--muted); word-break: break-all; }
 .box { border-radius: 6px; padding: 0.75rem 1rem; margin: 1rem 0; overflow-wrap: anywhere; }
 .error { background: var(--error-bg); border-left: 4px solid var(--error); }
-.error h2 { color: var(--error); border: 0; margin: 0 0 0.5rem; font-size: 1.05rem; }
+.error h2 { color: var(--error); margin: 0 0 0.5rem; font-size: 1.05rem; }
 .warn { background: var(--warn-bg); border-left: 4px solid var(--warn); }
 .warn ul { margin: 0; padding-left: 1.25rem; }
-pre { background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 0.75rem;
+pre { background: var(--panel); border-radius: 6px; padding: 0.75rem;
       overflow-x: auto; white-space: pre; margin: 0.5rem 0; }
-.box pre { background: transparent; border: 0; padding: 0; }
-table { border-collapse: collapse; margin: 0.5rem 0; }
-th, td { text-align: left; padding: 0.3rem 1rem 0.3rem 0; border-bottom: 1px solid var(--line); vertical-align: top;
-         overflow-wrap: anywhere; }
-th { color: var(--muted); font-weight: 600; }
-td.num { text-align: right; font-variant-numeric: tabular-nums; }
-.hist { display: grid; grid-template-columns: max-content 1fr max-content; gap: 2px 0.75rem;
-        align-items: center; max-width: 40rem; }
-.hist .bin { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 0.85rem; color: var(--muted); }
-.hist .track { height: 0.9rem; }
-.hist .fill { height: 100%; background: var(--bar); border-radius: 2px; }
+.box pre { background: transparent; padding: 0; }
+table { border-collapse: collapse; margin: 0.5rem 0 0.5rem 2rem; }
+th, td { text-align: left; padding: 0.1rem 0 0.1rem 0; vertical-align: top; overflow-wrap: anywhere; }
+th { font-weight: normal; white-space: nowrap; padding-right: 1rem; }
+th.colon { padding-right: 0.5rem; }
+th.mono { white-space: normal; }
+td.nowrap { white-space: nowrap; }
+td.colon { padding-right: 0.5rem; }
+table.joined { margin-bottom: 0; }
+table.joined + table { margin-top: 0; }
+.hist { display: grid; grid-template-columns: max-content minmax(0, 36rem); gap: 2px 0.75rem;
+        align-items: center; }
+.hist .bin { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 0.85rem; color: var(--muted);
+             white-space: pre; }
+.hist .track { display: flex; align-items: center; gap: 0.5rem; height: 1.1rem; }
+.hist .fill { flex: none; height: 0.9rem; background: var(--bar); border-radius: 2px; }
 .hist.logic .fill { background: var(--bar2); }
-.hist .n { font-variant-numeric: tabular-nums; text-align: right; }
+.hist .n { font-variant-numeric: tabular-nums; }
 figure { margin: 0.5rem 0; }
 figure img { max-width: min(100%, 40rem); border: 1px solid var(--line); background: #000; }
 figcaption { color: var(--muted); font-size: 0.9rem; }
@@ -1089,6 +1115,20 @@ figcaption { color: var(--muted); font-size: 0.9rem; }
 def link(path, text=None):
     """A link to a file of the run; the browser opens it from the disk"""
     return f'<a href="file://{html.escape(urllib.parse.quote(path))}">{html.escape(text or path)}</a>'
+
+
+def kv_table(rows, colon=True, joined=False):
+    """The rows of a block of the text report, such as "Die       : 2500
+    square microns" or "From    i_lab_top.cnt[4] (cell _172_)", as a table
+    of the labels, the colons, and the values, which are HTML already"""
+    out = ['<table class="joined">' if joined else "<table>"]
+
+    for label, value in rows:
+        out.append(f'<tr><th{" class=colon" if colon else ""}>{html.escape(label)}</th>'
+                   + ('<td class="colon">:</td>' if colon else "") + f"<td>{value}</td></tr>")
+
+    out.append("</table>")
+    return out
 
 
 def html_report(r, files):
@@ -1125,54 +1165,57 @@ def html_report(r, files):
     area = r["area"]
 
     if area.get("design") is not None or area.get("die") is not None:
-        out += ["<h2>Area</h2>", "<table>"]
+        rows = []
         if area.get("die") is not None:
-            out.append(f'<tr><th>Die</th><td class="num">{area["die"]:.0f}</td><td>square microns</td></tr>')
+            rows.append(("Die", f"{area['die']:.0f} square microns"))
         if area.get("core") is not None:
-            out.append(f'<tr><th>Chip core</th><td class="num">{area["core"]:.0f}</td><td>square microns</td></tr>')
+            rows.append(("Chip core", f"{area['core']:.0f} square microns"))
         if area.get("design") is not None:
             share = (f", {100 * area['design'] / area['core']:.1f}% of the chip core area"
                      if area.get("core") else "")
-            out.append(f'<tr><th>Design</th><td class="num">{area["design"]:.1f}</td>'
-                       f"<td>square microns{e(share)}{e(area['when'])}</td></tr>")
+            rows.append(("Design", e(f"{area['design']:.1f} square microns{share}{area['when']}")))
         if area.get("cells") is not None:
-            out.append(f'<tr><th>Std cells</th><td class="num">{area["cells"]}</td><td>{e(area["when"].strip())}</td></tr>')
-        out.append("</table>")
+            rows.append(("Std cells", e(f"{area['cells']}{area['when']}")))
+        out += ["<h2>Area</h2>"] + kv_table(rows)
 
-    rows = []
+    # The clocks and the slacks are two tables, as in the text report,
+    # where the colons of the clocks are not under those of the slacks
+
+    clocks, slacks = [], []
 
     for clock, (period, fmax, corner) in r["clocks"].items():
         if number(period) > 0:
-            rows.append((f"Clock {clock}", f"{r['target']}shortest {period} ns ({fmax} MHz)"
-                                           f" at {corner}{r['clocks_when']}"))
+            clocks.append(("Clock", e(f"{clock}, {r['target']}shortest {period} ns ({fmax} MHz)"
+                                      f" at {corner}{r['clocks_when']}")))
         else:
-            rows.append((f"Clock {clock}", f"{r['target']}no paths from flip-flop to flip-flop"))
+            clocks.append(("Clock", e(f"{clock}, {r['target']}no paths from flip-flop to flip-flop")))
 
     for key, when in (("setup_pre", "before placement"), ("setup_post", "after routing")):
         if r[key] and r[key][0] is not None:
             value, corner = r[key]
             at = f" at {corner}" if value < NO_PATHS else ""
-            rows.append((f"Worst setup slack {when}", slack_text(value) + at))
+            slacks.append((f"Worst setup slack {when}", e(slack_text(value) + at)))
 
-    if rows or r["hold"]:
-        out += ["<h2>Timing</h2>", "<table>"]
-        out += [f"<tr><th>{e(a)}</th><td>{e(b)}</td></tr>" for a, b in rows]
-        out.append("</table>")
+    if clocks or slacks or r["hold"]:
+        out.append("<h2>Timing</h2>")
+        if clocks:
+            out += kv_table(clocks, joined=bool(slacks))
+        if slacks:
+            out += kv_table(slacks)
         if r["hold"]:
             out.append(f'<p class="box error">Hold violation. See {link(r["hold"])}</p>')
 
     critical = r["critical"]
 
     if critical:
-        out += [f"<h3>Critical path from flip-flop to flip-flop after routing, at {e(critical['corner'])}</h3>",
-                "<table>", f"<tr><th>From</th><td>{e(critical['start'])}</td></tr>",
-                f"<tr><th>To</th><td>{e(critical['end'])}</td></tr>"]
+        rows = [("From", e(critical["start"])), ("To", e(critical["end"]))]
         if len(r["clocks"]) > 1:
-            out.append(f"<tr><th>Clock</th><td>{e(critical['clock'])}</td></tr>")
-        out.append(f"<tr><th>Slack</th><td>{e(slack_text(critical['slack']))}</td></tr>")
+            rows.append(("Clock", e(critical["clock"])))
+        rows.append(("Slack", e(slack_text(critical["slack"]))))
         if critical["slack"] is not None and critical["slack"] < 0:
-            out.append(f"<tr><th>Details</th><td>{link(critical['report'])}</td></tr>")
-        out.append("</table>")
+            rows.append(("Details", link(critical["report"])))
+        out += [f"<h3>Critical path from flip-flop to flip-flop after routing, at {e(critical['corner'])}</h3>"]
+        out += kv_table(rows, colon=False)
 
     depth = r["depth"]
 
@@ -1183,12 +1226,11 @@ def html_report(r, files):
 
         if depth.get("path"):
             levels, logic, start, end = depth["path"]
-            out += ["<table>",
-                    f"<tr><th>From</th><td>{e(names.show(start.split('/')[0]) if '/' in start else start)}</td></tr>",
-                    f"<tr><th>To</th><td>{e(names.show(end.split('/')[0]) if '/' in end else end)}</td></tr>"]
+            rows = [("From", e(names.show(start.split("/")[0]) if "/" in start else start)),
+                    ("To", e(names.show(end.split("/")[0]) if "/" in end else end))]
             if (levels, logic) != (depth["all"], depth["logic"]):
-                out.append(f"<tr><th>Levels</th><td>{levels}, {logic} without buffers and inverters</td></tr>")
-            out.append("</table>")
+                rows.append(("Levels", f"{levels}, {logic} without buffers and inverters"))
+            out += kv_table(rows, colon=False)
 
         out.append(f"<p>Histogram of the final layout, with the libraries of the corner {e(depth['corner'])}. "
                    "The number of the timing endpoints by the logic depth of their paths:</p>")
@@ -1208,14 +1250,20 @@ def html_report(r, files):
                 "<figcaption>Click the picture to open it in a new tab and zoom into it</figcaption>",
                 "</figure>"]
 
-    out += ["<h2>Files</h2>", "<table>"]
+    out += ["<h2>Files in run subdirectory</h2>", "<table>"]
 
     for path in files:
         name = os.path.basename(path)
-        out.append(f'<tr><td class="mono"><a href="{e(urllib.parse.quote(name))}">{e(path)}</a></td>'
+        out.append(f'<tr><th class="mono"><a href="{e(urllib.parse.quote(name))}">{e(path)}</a></th>'
                    f'<td>{e(file_text(name))}</td></tr>')
 
     out.append("</table>")
+
+    for when, found in r["path_files"]:
+        out += [f"<h2>Files with top critical paths {e(when)}</h2>", "<table>"]
+        out += [f'<tr><th class="mono">{link(path)}</th><td class="nowrap">{e(text)}</td></tr>'
+                for path, text in found]
+        out.append("</table>")
 
     for what, title, lines, n in r["warnings"]:
         if n:
@@ -1230,8 +1278,8 @@ def histogram_html(rows, kind):
     out = [f'<div class="hist{kind}">']
     for b, _, n in rows:
         out.append(f'<span class="bin">{html.escape(b)}</span>'
-                   f'<span class="track"><span class="fill" style="display:block;width:{100 * n / top:.1f}%"></span></span>'
-                   f'<span class="n">{n}</span>')
+                   f'<span class="track"><span class="fill" style="width:{85 * n / top:.1f}%"></span>'
+                   f'<span class="n">{n}</span></span>')
     out.append("</div>")
     return out
 
