@@ -1,1 +1,1 @@
-set ::env(DIE_AREA) {0 0 200 100}
+set ::env(DIE_AREA) {0 0 150 100}
