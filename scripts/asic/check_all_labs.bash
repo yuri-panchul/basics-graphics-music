@@ -114,6 +114,7 @@ info "Checking the sources of ${#labs[@]} labs, the first one alone"
 
 # :? stops the script if the directory is empty, instead of removing from /
 rm -rf "${labs[0]:?}/run/asic_reports"
+rm -f "${labs[0]:?}/$report"
 mkdir -p "${labs[0]}/run"
 
 (
@@ -125,12 +126,13 @@ if [ ${#labs[@]} -gt 1 ]
 then
     info "Checking the other $(( ${#labs[@]} - 1 )) labs, $jobs at a time"
 
-    # xargs starts a new bash for each lab, which gets check_lab this way
+    # Each bash started by xargs needs both check_lab and the report path
+    export report
     export -f check_lab
 
     # :1 leaves out the first lab, already checked
     printf "%s\0" "${labs[@]:1}"  \
-        | xargs -0 -n 1 -P "$jobs" bash -c 'check_lab "$1"' check_lab
+        | xargs -0 -n 1 -P "$jobs" bash -ec 'check_lab "$1"' check_lab
 fi
 
 #-----------------------------------------------------------------------------
