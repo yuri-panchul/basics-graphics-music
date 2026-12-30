@@ -226,18 +226,14 @@ end
     @ (posedge clk);
     push <= '0;
 
-    // Drain the FIFO by requesting all items currently available. Sample
-    // can_pop on the falling edge so pointer updates have settled.
-    @ (negedge clk);
-    while (can_pop != 0) begin
-      n_pop <= can_pop;
-      @ (negedge clk);
-    end
+    // Drain one item per cycle. The pop logic suppresses requests when
+    // empty, so d cycles suffice even if the FIFO starts full.
+    n_pop <= 1;
+    repeat (d) @ (posedge clk);
     n_pop <= '0;
 
     // Let the output monitor and the checker consume the drained items.
     repeat (3) @ (posedge clk);
-    @ (negedge clk);
 
     if (queue_in.size () != 0 || queue_out.size () != 0) begin
       $display ("FAIL : unverified data left in queues, expected %0d, actual %0d",
