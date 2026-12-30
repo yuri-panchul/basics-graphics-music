@@ -107,15 +107,17 @@ module lab_top
       else led_push <= {led_push[2:0], 1'b1};
     end
 
-    assign led [7:3] = led_pop;
+    // The LEDs, from led [11] to led [0]: led_push in the reverse order,
+    // 0, led_pop, 0, 1 and 0. A board with fewer than 12 LEDs shows only
+    // the low ones.
 
-   // reverse order LED
-   assign led [11] = led_push[0];
-   assign led [10] = led_push[1];
-   assign led [9]  = led_push[2];
-   assign led [8]  = led_push[3];
+    wire [11:0] all_leds = { led_push [0], led_push [1], led_push [2], led_push [3],
+                             1'b0, led_pop,
+                             1'b0,
+                             1'b1,  // просто эстетика
+                             1'b0 };
 
-   assign led[1] = 1'b1;                           // просто эстетика
+    assign led = w_led' (all_leds);
 
     //----- instans DUT ------------------------------------------------------
     localparam w = 4;

@@ -69,7 +69,7 @@ setup_run_directory_for_fpga_synthesis_efinity ()
     dir="$1"
     main_src_dir="$2"
 
-    cp -f "$board_dir/$fpga_board/board_specific.xml" "$board_dir/$fpga_board/board_specific.peri.xml" "$main_src_dir/run"
+    cp "$board_dir/$fpga_board/board_specific.xml" "$board_dir/$fpga_board/board_specific.peri.xml" "$main_src_dir/run"
     cd "$main_src_dir/run"
 }
 

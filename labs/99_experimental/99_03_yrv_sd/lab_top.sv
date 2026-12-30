@@ -108,7 +108,6 @@ module lab_top
     // Slow clock button / switch
 
     wire slow_clk_mode = key[0];
-    assign led[0] = muxed_clk;
 
 
     //--------------------------------------------------------------------------
@@ -130,12 +129,40 @@ module lab_top
     `ifdef SIMULATION
         assign muxed_clk = muxed_clk_raw;
     `else
-         `ifdef INTEL_VERSION
+         `ifdef __librelane__
+             // In an ASIC, the MCU clock is clk through the clock-gating
+             // cell of the library, instead of a multiplexer of two clocks,
+             // which can glitch when slow_clk_mode changes. In the slow
+             // mode, the cell lets one pulse of clk through after each
+             // rising edge of clk_cnt [22]. slow_clk_mode comes from a key,
+             // so it is synchronized to clk first.
+
+             logic [1:0] slow_clk_mode_sync;
+             logic       clk_cnt_22_reg;
+
+             always_ff @ (posedge clk)
+             begin
+                 slow_clk_mode_sync <= { slow_clk_mode_sync [0], slow_clk_mode };
+                 clk_cnt_22_reg     <= clk_cnt [22];
+             end
+
+             wire mcu_clk_enable =    ~ slow_clk_mode_sync [1]
+                                   | (clk_cnt [22] & ~ clk_cnt_22_reg);
+
+             sky130_fd_sc_hd__dlclkp_1 i_mcu_clk_gate
+             (
+                 .CLK  ( clk            ),
+                 .GATE ( mcu_clk_enable ),
+                 .GCLK ( muxed_clk      )
+             );
+         `elsif ALTERA_RESERVED_QIS
              global i_global (.in (muxed_clk_raw), .out (muxed_clk));
-        `else
+         `else
              BUFG i_global (.I (muxed_clk_raw), .O (muxed_clk));
          `endif
     `endif
+
+    assign led[0] = muxed_clk;
 
     //--------------------------------------------------------------------------
     // MCU inputs
@@ -163,6 +190,8 @@ module lab_top
     // Auxiliary UART receive pin
     wire uart_led;
 wire  [9:0] byte_cnt_res;
+wire [22:0] current_addr_sector_res;
+wire        byte_available_res;
 
 
     uart_sw i_uart_sw
@@ -227,8 +256,6 @@ wire  [9:0] byte_cnt_res;
     wire [7:0] digit_from_show_mode;
 
     logic [15:0] display_number;
-  wire [22:0] current_addr_sector_res;
-  wire byte_available_res;
 
 
 

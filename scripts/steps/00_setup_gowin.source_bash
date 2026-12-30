@@ -425,7 +425,7 @@ synthesize_for_fpga_gowin ()
 
     special_temporary_setup_for_Gowin_V1.9.11.01_Education_Linux
 
-    "$gowin_sh_full_real_path" fpga_project.tcl 2>&1 | tee -a "$log"
+    "$gowin_sh_full_real_path" fpga_project.tcl 2>&1 | tee "$log"
 
     restore_setup_after_Gowin_V1.9.11.01_Education_Linux
 }

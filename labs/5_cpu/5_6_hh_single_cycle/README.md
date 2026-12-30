@@ -1,7 +1,5 @@
 # TODO
 
-asic_config.tcl - keep as is unless need to increase size
-asic_top.sv - keep as is
 companion - don't modify
 gtkwave.tcl - add signals for riscvsingle.sv
 instruction_rom.sv - change comment, possibly the default size

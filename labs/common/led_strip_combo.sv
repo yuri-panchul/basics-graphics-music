@@ -3,7 +3,7 @@ module led_strip_combo
     input                    clk,
     input                    rst,
 
-    input  bit [0:12] [31:0] data_rgb,
+    input  logic [0:12] [31:0] data_rgb,
 
     output logic             sk9822_clk,
     output logic             sk9822_data

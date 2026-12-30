@@ -73,6 +73,23 @@ module lab_top
     logic  [2:0] octave;
     logic  [3:0] note;
 
+    localparam [3:0] C  = 4'd0,
+                     Cs = 4'd1,
+                     D  = 4'd2,
+                     Ds = 4'd3,
+                     E  = 4'd4,
+                     F  = 4'd5,
+                     Fs = 4'd6,
+                     G  = 4'd7,
+                     Gs = 4'd8,
+                     A  = 4'd9,
+                     As = 4'd10,
+                     B  = 4'd11;
+
+    localparam [3:0] Df = Cs, Ef = Ds, Gf = Fs, Af = Gs, Bf = As;
+
+    localparam [3:0] silence = 4'd12;
+
     //------------------------------------------------------------------------
 
     /*
@@ -116,23 +133,6 @@ module lab_top
                 note_cnt <= note_cnt + 1;
 
     //------------------------------------------------------------------------
-
-    localparam [3:0] C  = 4'd0,
-                     Cs = 4'd1,
-                     D  = 4'd2,
-                     Ds = 4'd3,
-                     E  = 4'd4,
-                     F  = 4'd5,
-                     Fs = 4'd6,
-                     G  = 4'd7,
-                     Gs = 4'd8,
-                     A  = 4'd9,
-                     As = 4'd10,
-                     B  = 4'd11;
-
-    localparam [3:0] Df = Cs, Ef = Ds, Gf = Fs, Af = Gs, Bf = As;
-
-    localparam [3:0] silence = 4'd12;
 
     /*
      * TODO: Exercise 3:

@@ -74,3 +74,31 @@ TODO: This is inconsistent with Linux, Altera and Xilinx. Need to review.
    Discovery tries `/usr/bin/sort`, `/bin/sort`, then `sort` from `PATH`, checking version-sorting support before use. This avoids Windows' native `sort.exe`. If no compatible Unix utility is available, it warns and uses `sort` from `PATH` without options as a Windows fallback. The fallback utility controls alphabetical ordering and equal-version ties, which may differ from Unix sort. This ordering may select an older version; set `XILINX_VIVADO` to override it. Sorting failures still report an error.
 
 For example, `/home/verilog/AMD/2026.1/Vivado` is discovered when `$HOME` is `/home/verilog`. To select it explicitly, set `XILINX_VIVADO=/home/verilog/AMD/2026.1/Vivado`; to search its parent, set `XILINX_HOME=/home/verilog`.
+
+## LibreLane
+
+The ASIC scripts (`07_synthesize_for_asic.bash`, `08_visualize_asic_synthesis_results_1.bash` and `09_visualize_asic_synthesis_results_2.bash`) look for LibreLane only. Other scripts skip this step. See [docs/LibreLane.md](../../docs/LibreLane.md) for the installation.
+
+1. The viewers 08 and 09 first check that 07 has made results for the lab. Without them, they stop and say to run 07 first, before anything below.
+
+2. If `LIBRELANE_PATH` is defined, prepend it to `PATH`.
+
+3. If `librelane` is in `PATH`, consider setup done. This is the case inside a Nix shell or inside an interactive shell of the LibreLane AppImage.
+
+4. In Git Bash or Cygwin on Windows, run the same lab script again in WSL2 and exit with its status: `wsl.exe --cd <lab directory> -e bash ./<script>`. Before that, check that WSL2 is installed, that it is not WSL 1, and that the scripts do not have Windows line endings, and say how to fix each.
+
+5. On macOS, stop and print the Nix installation steps of the LibreLane guide. macOS has no AppImage.
+
+6. Otherwise, look for the LibreLane AppImage. If `LIBRELANE_APPIMAGE` is defined, use that file. Otherwise, use the newest `librelane*<machine>*.AppImage` in `$HOME` or in `$HOME/Downloads`, where `<machine>` is the output of `uname -m`, for example `librelane-devshell-x86_64.AppImage`.
+
+7. If there is no AppImage, offer to download the AppImage of `librelane_version` (3.0.17) from the LibreLane releases into `$HOME`. Before asking, check that `$HOME` has 4 GB free. The download goes to a `.part` file, which a later run continues if the download stops. Then check the file's size and SHA-256 sum, rename it and make it executable.
+
+8. If the file is not executable, make it executable.
+
+9. Start the AppImage with the command `true`. If it works, the scripts run `<AppImage> librelane <arguments>`: the AppImage runs the command inside its environment and exits with its status. The user does not need to start the AppImage first.
+
+10. If the AppImage cannot start, usually with "cannot unshare" because the system disables unprivileged user namespaces, and `bwrap` works, the scripts run LibreLane under `bwrap`. They mount the AppImage with `--appimage-mount`, run its entrypoint under `bwrap` with the AppImage's `/nix` in place and every other top-level directory of the system bound as is, and unmount the AppImage afterwards. ALT Linux disables unprivileged user namespaces by default and installs `bwrap` setuid root, so this works there without root.
+
+11. Otherwise, find the reason and stop with the commands that fix it: installing FUSE, the AppArmor setting of Ubuntu 24.04 and newer, `kernel.unprivileged_userns_clone` or `user.max_user_namespaces`. The scripts do not run these commands, since they need root.
+
+The results go to `librelane_designs/<lab>` in the root of the package: `07_synthesize_for_asic.bash` copies the sources there and runs `librelane --flow Classic asic_config.tcl`, and the viewers open the last run with the `OpenInOpenROAD` and `OpenInKLayout` flows. After the run, also when it stops with an error, `07_synthesize_for_asic.bash` runs `scripts/asic/asic_report.py` under OpenROAD, which writes a report for the front-end RTL designer into the lab's `run` directory. `asic_summary_report_for_front_end_rtl_designer.txt`, also copied into the lab's `log.txt`, has the first error to fix, the area, the timing, the critical path and the logic depth. The `.html` file of the same name has the same report with the layout picture. The script also copies `asic_top.vh`, `asic_top.nl.v`, `odb-cellfrequencytables.log` and `asic_top.png` from the run; a run that stops before the layout has only the two reports. A lab can waive the problems of the synthesis checks it has on purpose in its `asic_waivers.txt`, see [docs/LibreLane.md](../../docs/LibreLane.md).

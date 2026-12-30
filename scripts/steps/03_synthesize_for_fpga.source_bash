@@ -4,8 +4,6 @@ setup_run_directory_for_fpga_synthesis
 
 #-----------------------------------------------------------------------------
 
-> "$log"
-
 if false && is_command_available iverilog
 then
     iverilog -g2005-sv \

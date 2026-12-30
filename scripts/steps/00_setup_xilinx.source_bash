@@ -258,7 +258,7 @@ synthesize_for_fpga_xilinx ()
 {
     is_command_available_or_error vivado " from Xilinx package"
 
-    if ! vivado -mode batch -source fpga_project_synthesize.tcl 2>&1 | tee -a "$log"
+    if ! vivado -mode batch -source fpga_project_synthesize.tcl 2>&1 | tee "$log"
     then
         grep -i -A 5 error "$log" 2>&1
         error "synthesis failed"
