@@ -19,6 +19,8 @@
     // Mentor Graphics / Siemens EDA - ModelSim / Questa
 `elsif __ICARUS__
     // Icarus Verilog http://iverilog.icarus.com
+`elsif SIMULATION
+    // Explicit simulation mode
 `elsif VERILATOR
     // Underscore below is needed so that Verilator
     // does not recognize this comment as a directive.

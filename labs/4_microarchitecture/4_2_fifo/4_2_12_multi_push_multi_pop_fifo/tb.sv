@@ -47,6 +47,8 @@ module tb;
   end
 
 // ----- the assistive process ------------------------------------
+  // Reserve room for both the push sampled on this edge and the
+  // next batch. Randomization can change the batch size every cycle.
   int size_free;
   logic vld, vld_s;
 
@@ -59,7 +61,7 @@ module tb;
   always_ff @(posedge clk)
     if (rst) size_free <= d;
   else
-    size_free = size_free + pop - push;
+    size_free <= size_free + pop - push;
 
   always_comb begin
     pop = (can_pop < n_pop) ? '0 : n_pop;
@@ -92,29 +94,30 @@ module tb;
   wait(~rst);
   forever begin
     @(posedge clk);
-    while (queue_out.size () > 0)begin
-      `ifdef __ICARUS__
-        res_exp <= queue_in [0];
-        queue_in.delete (0);
-        res <= queue_out [0];
-       queue_out.delete (0);
-       `else
-      for (int i = 0;  i < pop; i = i + 1) begin
-        res_exp <= queue_in.pop_front ();
-        res     <= queue_out.pop_front ();
-        $write(" res_exp = %h, res = %h \n", res_exp, res);
+    while (queue_out.size () > 0) begin
+      if (queue_in.size () == 0) begin
+        $display ("FAIL : unexpected output %0d", queue_out [0]);
+        $finish;
       end
+
+      `ifdef __ICARUS__
+        res_exp = queue_in [0];
+        queue_in.delete (0);
+        res = queue_out [0];
+        queue_out.delete (0);
+      `else
+        // Compare every available pair. The FIFO can pop several items
+        // per cycle, so waiting an edge per pair lets data go unchecked.
+        res_exp = queue_in.pop_front ();
+        res = queue_out.pop_front ();
       `endif
 
-      @(posedge clk);
       if (res !== res_exp) begin
-         $display ("FAIL : res mismatch. Expected %d, actual %d",  res_exp, res);
-      @(posedge clk);
-
-       $finish;
-       end
-     end
-   end
+        $display ("FAIL : res mismatch. Expected %d, actual %d", res_exp, res);
+        $finish;
+      end
+    end
+  end
 end
 
 
@@ -131,10 +134,8 @@ end
     // Reset
     queue_out = {};
     queue_in  = {};
-    pop  <= '0;
     push <= '0;
     rst <= 'x;
-    pop  = '0;
     push = '0;
     repeat (3) @ (posedge clk);
     rst <= '1;
@@ -148,7 +149,7 @@ end
 
     repeat (5) begin
       @ (posedge clk);
-      if (size_free >= (2 * n_push))begin                           // if there is room for two maximum volume records, then we prepare and write the data.
+      if (size_free >= (push + n_push)) begin
         dat_0 = $urandom_range(MAX_DAT);                            // In any case, one entry will be made.
         queue_in.push_back(dat_0);
         in_data[0] = dat_0;
@@ -165,7 +166,7 @@ end
 
     repeat (3) begin
       @ (posedge clk);
-      if (size_free >= (2 * n_push))begin
+      if (size_free >= (push + n_push)) begin
         for(int i = 0; i < n_push; i = i+1)begin
           dat_0 = $urandom_range(MAX_DAT);
           queue_in.push_back(dat_0);
@@ -185,7 +186,7 @@ end
 
     repeat (3) begin
       @ (posedge clk);
-      if (size_free >= (2 * n_push))begin
+      if (size_free >= (push + n_push)) begin
         for(int i = 0; i < n_push; i = i+1)begin
           dat_0 = $urandom_range(MAX_DAT);
           queue_in.push_back(dat_0);
@@ -205,7 +206,7 @@ end
       n_pop  <= $urandom_range(n,0);
       n_push <= $urandom_range(n,0);
       @ (posedge clk);
-      if (size_free >= (2 * n_push))begin
+      if (size_free >= (push + n_push)) begin
         for(int i = 0; i < n_push; i = i+1)begin
           dat_0 = $urandom_range(MAX_DAT);
           queue_in.push_back(dat_0);
@@ -218,7 +219,31 @@ end
       push <= '0;
     end
 
-    repeat(d) @(posedge clk);
+    // Stop the random stimulus. The last scheduled push is sampled on the
+    // next edge, so clear push only after that edge.
+    n_pop  <= '0;
+    n_push <= '0;
+    @ (posedge clk);
+    push <= '0;
+
+    // Drain the FIFO by requesting all items currently available. Sample
+    // can_pop on the falling edge so pointer updates have settled.
+    @ (negedge clk);
+    while (can_pop != 0) begin
+      n_pop <= can_pop;
+      @ (negedge clk);
+    end
+    n_pop <= '0;
+
+    // Let the output monitor and the checker consume the drained items.
+    repeat (3) @ (posedge clk);
+    @ (negedge clk);
+
+    if (queue_in.size () != 0 || queue_out.size () != 0) begin
+      $display ("FAIL : unverified data left in queues, expected %0d, actual %0d",
+        queue_in.size (), queue_out.size ());
+      $finish;
+    end
 
     $display ("PASS  " );
 

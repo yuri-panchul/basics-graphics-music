@@ -23,6 +23,10 @@ module tb
   logic                   down_rdy;
   wire  [2 * width - 1:0] down_data;
 
+  // Performance counters
+
+  logic [32:0] n_cycles, up_cnt, down_cnt;
+
   //--------------------------------------------------------------------------
   // DUT instantiation
 
@@ -99,6 +103,14 @@ module tb
 
     while (up_vld & ~ up_rdy)  // Need to keep up_vld until up_rdy
       @ (posedge clk);
+
+    // Include this edge's transfer. Complete an odd pair before draining
+    // so the random stimulus cannot strand one byte in the gearbox.
+    if (up_cnt[0] ^ (up_vld & up_rdy))
+    begin
+      up_vld <= 1'b1;
+      @ (posedge clk);
+    end
 
     up_vld <= 1'b0;
 
@@ -250,8 +262,6 @@ module tb
 
   //----------------------------------------------------------------------
   // Performance counters
-
-  logic [32:0] n_cycles, up_cnt, down_cnt;
 
   always @ (posedge clk)
     if (rst)

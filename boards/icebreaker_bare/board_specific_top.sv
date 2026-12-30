@@ -102,7 +102,7 @@ module board_specific_top
 
     //------------------------------------------------------------------------
 
-    wire [w_key - 1:0] key = { BTN1, BTN2, BTN3 }
+    wire [w_key - 1:0] key = { BTN1, BTN2, BTN3 };
     wire [w_led - 1:0] led;
 
     assign LEDR_N = ~ led [6];
