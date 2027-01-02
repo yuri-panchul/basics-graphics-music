@@ -4,6 +4,9 @@
 <text x="80" y="95" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" text-anchor="start"><tspan font-size="52" font-weight="bold" fill="#14213d">Microarchitecture</tspan><tspan dx="26.88" font-size="32" font-weight="normal" fill="#5c677d">of pow_5 pipelined with credit counter</tspan></text>
 <text x="1860" y="1052" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" text-anchor="end"><tspan font-size="16" font-weight="normal" fill="#5c677d">Image created by Claude Opus 5.5 xHigh from the prompt and code by Yuri Panchul</tspan></text>
 <text x="80" y="140" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" text-anchor="start"><tspan font-size="26" font-weight="normal" fill="#5c677d">Data falls through 5 stages without stalls; credits keep the 5-entry output FIFO from overflowing</tspan></text>
+<rect x="1480" y="36" width="380" height="84" rx="14" fill="#fef3c7" stroke="#b45309" stroke-width="3"/>
+<text x="1670" y="72" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" text-anchor="middle"><tspan font-size="26" font-weight="bold" fill="#b45309">5 transfers per 6 cycles</tspan></text>
+<text x="1670" y="104" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" text-anchor="middle"><tspan font-size="20" font-weight="normal" fill="#5c677d">back-to-back · latency 6 cycles</tspan></text>
 <text x="70" y="316" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" text-anchor="start"><tspan font-size="22" font-weight="bold" fill="#14213d">up_data</tspan></text>
 <path d="M60,330 L420,330" fill="none" stroke="#14213d" stroke-width="6" stroke-linejoin="round" marker-end="url(#arrow_14213d)"/>
 <path d="M460,330 L640,330" fill="none" stroke="#14213d" stroke-width="6" stroke-linejoin="round"/>
@@ -66,11 +69,11 @@
 <text x="880" y="678" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" text-anchor="middle"><tspan font-size="22" font-weight="normal" fill="#5c677d">5 stages: the valid bit falls through, nothing stalls</tspan></text>
 <text x="1530" y="275" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" text-anchor="middle"><tspan font-size="24" font-weight="bold" fill="#0f766e">Output FIFO, 5 entries</tspan></text>
 <rect x="1440" y="290" width="180" height="330" rx="14" fill="#ccfbf1" stroke="#0f766e" stroke-width="4"/>
-<rect x="1462" y="318" width="136" height="44" rx="6" fill="#ffffff" stroke="#0f766e" stroke-width="2.5"/>
-<rect x="1462" y="374" width="136" height="44" rx="6" fill="#ffffff" stroke="#0f766e" stroke-width="2.5"/>
-<rect x="1462" y="430" width="136" height="44" rx="6" fill="#ffffff" stroke="#0f766e" stroke-width="2.5"/>
-<rect x="1462" y="486" width="136" height="44" rx="6" fill="#ffffff" stroke="#0f766e" stroke-width="2.5"/>
-<rect x="1462" y="542" width="136" height="44" rx="6" fill="#ffffff" stroke="#0f766e" stroke-width="2.5"/>
+<rect x="1462" y="312" width="136" height="49.2" rx="6" fill="#ffffff" stroke="#0f766e" stroke-width="2.5"/>
+<rect x="1462" y="371.2" width="136" height="49.2" rx="6" fill="#ffffff" stroke="#0f766e" stroke-width="2.5"/>
+<rect x="1462" y="430.4" width="136" height="49.2" rx="6" fill="#ffffff" stroke="#0f766e" stroke-width="2.5"/>
+<rect x="1462" y="489.6" width="136" height="49.2" rx="6" fill="#ffffff" stroke="#0f766e" stroke-width="2.5"/>
+<rect x="1462" y="548.8" width="136" height="49.2" rx="6" fill="#ffffff" stroke="#0f766e" stroke-width="2.5"/>
 <path d="M1620,460 L1860,460" fill="none" stroke="#14213d" stroke-width="6" stroke-linejoin="round" marker-end="url(#arrow_14213d)"/>
 <text x="1860" y="440" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" text-anchor="end"><tspan font-size="22" font-weight="bold" fill="#14213d">down_data</tspan></text>
 <path d="M1620,580 L1860,580" fill="none" stroke="#2563eb" stroke-width="3.5" stroke-linejoin="round" marker-end="url(#arrow_2563eb)"/>
@@ -91,7 +94,7 @@
 <text x="580" y="730" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" text-anchor="end"><tspan font-size="22" font-weight="bold" fill="#b45309">−1</tspan></text>
 <rect x="600" y="700" width="580" height="160" rx="18" fill="#fef3c7" stroke="#b45309" stroke-width="4"/>
 <text x="890" y="748" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" text-anchor="middle"><tspan font-size="30" font-weight="bold" fill="#b45309">Credit counter</tspan></text>
-<text x="890" y="790" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" text-anchor="middle"><tspan font-size="22" font-weight="normal" fill="#14213d">5 at reset · −1 on accept · +1 on pop</tspan></text>
+<text x="890" y="790" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" text-anchor="middle"><tspan font-size="22" font-weight="normal" fill="#14213d">5</tspan><tspan dx="6.16" font-size="22" font-weight="normal" fill="#14213d">at reset · −1 on accept · +1 on pop</tspan></text>
 <text x="890" y="828" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" text-anchor="middle"><tspan font-size="22" font-weight="normal" fill="#14213d">up_rdy = credits ≠ 0 or pop</tspan></text>
 <text x="890" y="905" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" text-anchor="middle"><tspan font-size="24" font-weight="bold" fill="#b45309">credits + in flight + in FIFO = 5</tspan></text>
 <path d="M600,820 L60,820" fill="none" stroke="#2563eb" stroke-width="3.5" stroke-linejoin="round" marker-end="url(#arrow_2563eb)"/>

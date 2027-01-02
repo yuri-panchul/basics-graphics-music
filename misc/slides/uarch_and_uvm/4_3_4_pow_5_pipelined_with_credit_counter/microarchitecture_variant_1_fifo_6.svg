@@ -1,0 +1,111 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1920" height="1080" viewBox="0 0 1920 1080">
+<defs><marker id="arrow_14213d" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="3.6" markerHeight="3.6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#14213d"/></marker><marker id="arrow_2563eb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="3.6" markerHeight="3.6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2563eb"/></marker></defs>
+<rect x="0" y="0" width="1920" height="1080" rx="0" fill="#ffffff"/>
+<text x="80" y="95" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" text-anchor="start"><tspan font-size="52" font-weight="bold" fill="#14213d">Variant 1</tspan><tspan dx="26.88" font-size="32" font-weight="normal" fill="#5c677d">6 FIFO entries, 6 credits</tspan></text>
+<text x="1860" y="1052" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" text-anchor="end"><tspan font-size="16" font-weight="normal" fill="#5c677d">Image created by Claude Opus 5.5 xHigh from the prompt and code by Yuri Panchul</tspan></text>
+<text x="80" y="140" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" text-anchor="start"><tspan font-size="26" font-weight="normal" fill="#5c677d">A credit comes back 6 cycles after accept, so 6 credits and 6 entries keep up every cycle</tspan></text>
+<rect x="1480" y="36" width="380" height="84" rx="14" fill="#dcfce7" stroke="#15803d" stroke-width="3"/>
+<text x="1670" y="72" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" text-anchor="middle"><tspan font-size="26" font-weight="bold" fill="#15803d">1 transfer per cycle</tspan></text>
+<text x="1670" y="104" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" text-anchor="middle"><tspan font-size="20" font-weight="normal" fill="#5c677d">back-to-back · latency 6 cycles</tspan></text>
+<text x="70" y="316" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" text-anchor="start"><tspan font-size="22" font-weight="bold" fill="#14213d">up_data</tspan></text>
+<path d="M60,330 L420,330" fill="none" stroke="#14213d" stroke-width="6" stroke-linejoin="round" marker-end="url(#arrow_14213d)"/>
+<path d="M460,330 L640,330" fill="none" stroke="#14213d" stroke-width="6" stroke-linejoin="round"/>
+<path d="M680,330 L860,330" fill="none" stroke="#14213d" stroke-width="6" stroke-linejoin="round"/>
+<path d="M900,330 L1080,330" fill="none" stroke="#14213d" stroke-width="6" stroke-linejoin="round"/>
+<path d="M1120,330 L1210,330 L1210,430" fill="none" stroke="#14213d" stroke-width="6" stroke-linejoin="round" marker-end="url(#arrow_14213d)"/>
+<circle cx="490" cy="330" r="8" fill="#14213d"/>
+<path d="M490,330 L490,460 L520,460" fill="none" stroke="#14213d" stroke-width="6" stroke-linejoin="round" marker-end="url(#arrow_14213d)"/>
+<circle cx="550" cy="330" r="8" fill="#14213d"/>
+<path d="M550,330 L550,430" fill="none" stroke="#14213d" stroke-width="6" stroke-linejoin="round" marker-end="url(#arrow_14213d)"/>
+<path d="M580,460 L640,460" fill="none" stroke="#14213d" stroke-width="6" stroke-linejoin="round" marker-end="url(#arrow_14213d)"/>
+<text x="610" y="444" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" text-anchor="middle"><tspan font-size="26" font-weight="bold" fill="#14213d">x²</tspan></text>
+<circle cx="770" cy="330" r="8" fill="#14213d"/>
+<path d="M770,330 L770,430" fill="none" stroke="#14213d" stroke-width="6" stroke-linejoin="round" marker-end="url(#arrow_14213d)"/>
+<path d="M680,460 L740,460" fill="none" stroke="#14213d" stroke-width="6" stroke-linejoin="round" marker-end="url(#arrow_14213d)"/>
+<path d="M800,460 L860,460" fill="none" stroke="#14213d" stroke-width="6" stroke-linejoin="round" marker-end="url(#arrow_14213d)"/>
+<text x="830" y="444" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" text-anchor="middle"><tspan font-size="26" font-weight="bold" fill="#14213d">x³</tspan></text>
+<circle cx="990" cy="330" r="8" fill="#14213d"/>
+<path d="M990,330 L990,430" fill="none" stroke="#14213d" stroke-width="6" stroke-linejoin="round" marker-end="url(#arrow_14213d)"/>
+<path d="M900,460 L960,460" fill="none" stroke="#14213d" stroke-width="6" stroke-linejoin="round" marker-end="url(#arrow_14213d)"/>
+<path d="M1020,460 L1080,460" fill="none" stroke="#14213d" stroke-width="6" stroke-linejoin="round" marker-end="url(#arrow_14213d)"/>
+<text x="1050" y="444" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" text-anchor="middle"><tspan font-size="26" font-weight="bold" fill="#14213d">x⁴</tspan></text>
+<path d="M1120,460 L1180,460" fill="none" stroke="#14213d" stroke-width="6" stroke-linejoin="round" marker-end="url(#arrow_14213d)"/>
+<path d="M1240,460 L1300,460" fill="none" stroke="#14213d" stroke-width="6" stroke-linejoin="round" marker-end="url(#arrow_14213d)"/>
+<text x="1270" y="444" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" text-anchor="middle"><tspan font-size="26" font-weight="bold" fill="#14213d">x⁵</tspan></text>
+<circle cx="550" cy="460" r="30" fill="#ffffff" stroke="#14213d" stroke-width="5"/>
+<text x="550" y="473" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" text-anchor="middle"><tspan font-size="40" font-weight="bold" fill="#14213d">×</tspan></text>
+<circle cx="770" cy="460" r="30" fill="#ffffff" stroke="#14213d" stroke-width="5"/>
+<text x="770" y="473" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" text-anchor="middle"><tspan font-size="40" font-weight="bold" fill="#14213d">×</tspan></text>
+<circle cx="990" cy="460" r="30" fill="#ffffff" stroke="#14213d" stroke-width="5"/>
+<text x="990" y="473" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" text-anchor="middle"><tspan font-size="40" font-weight="bold" fill="#14213d">×</tspan></text>
+<circle cx="1210" cy="460" r="30" fill="#ffffff" stroke="#14213d" stroke-width="5"/>
+<text x="1210" y="473" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" text-anchor="middle"><tspan font-size="40" font-weight="bold" fill="#14213d">×</tspan></text>
+<path d="M1340,460 L1440,460" fill="none" stroke="#14213d" stroke-width="6" stroke-linejoin="round" marker-end="url(#arrow_14213d)"/>
+<text x="70" y="553" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" text-anchor="start"><tspan font-size="22" font-weight="bold" fill="#2563eb">up_vld</tspan></text>
+<path d="M60,565 L250,565" fill="none" stroke="#2563eb" stroke-width="3.5" stroke-linejoin="round" marker-end="url(#arrow_2563eb)"/>
+<path d="M250,550 H280 A30,30 0 0 1 280,610 H250 Z" fill="#ffffff" stroke="#2563eb" stroke-width="4"/>
+<path d="M310,580 L420,580" fill="none" stroke="#2563eb" stroke-width="3.5" stroke-linejoin="round" marker-end="url(#arrow_2563eb)"/>
+<text x="375" y="568" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" text-anchor="middle"><tspan font-size="20" font-weight="normal" fill="#2563eb">accept</tspan></text>
+<path d="M460,580 L640,580" fill="none" stroke="#2563eb" stroke-width="3.5" stroke-linejoin="round"/>
+<path d="M680,580 L860,580" fill="none" stroke="#2563eb" stroke-width="3.5" stroke-linejoin="round"/>
+<path d="M900,580 L1080,580" fill="none" stroke="#2563eb" stroke-width="3.5" stroke-linejoin="round"/>
+<path d="M1120,580 L1300,580" fill="none" stroke="#2563eb" stroke-width="3.5" stroke-linejoin="round"/>
+<text x="550" y="568" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" text-anchor="middle"><tspan font-size="20" font-weight="normal" fill="#2563eb">valid</tspan></text>
+<path d="M1340,580 L1440,580" fill="none" stroke="#2563eb" stroke-width="3.5" stroke-linejoin="round" marker-end="url(#arrow_2563eb)"/>
+<text x="1390" y="568" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" text-anchor="middle"><tspan font-size="20" font-weight="normal" fill="#2563eb">push</tspan></text>
+<rect x="420" y="290" width="40" height="330" rx="6" fill="#1f2937"/>
+<text x="440" y="275" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" text-anchor="middle"><tspan font-size="24" font-weight="bold" fill="#14213d">r0</tspan></text>
+<rect x="640" y="290" width="40" height="330" rx="6" fill="#1f2937"/>
+<text x="660" y="275" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" text-anchor="middle"><tspan font-size="24" font-weight="bold" fill="#14213d">r1</tspan></text>
+<rect x="860" y="290" width="40" height="330" rx="6" fill="#1f2937"/>
+<text x="880" y="275" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" text-anchor="middle"><tspan font-size="24" font-weight="bold" fill="#14213d">r2</tspan></text>
+<rect x="1080" y="290" width="40" height="330" rx="6" fill="#1f2937"/>
+<text x="1100" y="275" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" text-anchor="middle"><tspan font-size="24" font-weight="bold" fill="#14213d">r3</tspan></text>
+<rect x="1300" y="290" width="40" height="330" rx="6" fill="#1f2937"/>
+<text x="1320" y="275" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" text-anchor="middle"><tspan font-size="24" font-weight="bold" fill="#14213d">r4</tspan></text>
+<path d="M420,650 L1340,650" fill="none" stroke="#5c677d" stroke-width="2" stroke-linejoin="round"/>
+<path d="M420,638 L420,650" fill="none" stroke="#5c677d" stroke-width="2" stroke-linejoin="round"/>
+<path d="M1340,638 L1340,650" fill="none" stroke="#5c677d" stroke-width="2" stroke-linejoin="round"/>
+<text x="880" y="678" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" text-anchor="middle"><tspan font-size="22" font-weight="normal" fill="#5c677d">5 stages: the valid bit falls through, nothing stalls</tspan></text>
+<text x="1530" y="275" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" text-anchor="middle"><tspan font-size="24" font-weight="bold" fill="#be185d">Output FIFO, 6 entries</tspan></text>
+<rect x="1440" y="290" width="180" height="330" rx="14" fill="#ccfbf1" stroke="#0f766e" stroke-width="4"/>
+<rect x="1462" y="312" width="136" height="39.3333" rx="6" fill="#ffffff" stroke="#0f766e" stroke-width="2.5"/>
+<rect x="1462" y="361.333" width="136" height="39.3333" rx="6" fill="#ffffff" stroke="#0f766e" stroke-width="2.5"/>
+<rect x="1462" y="410.667" width="136" height="39.3333" rx="6" fill="#ffffff" stroke="#0f766e" stroke-width="2.5"/>
+<rect x="1462" y="460" width="136" height="39.3333" rx="6" fill="#ffffff" stroke="#0f766e" stroke-width="2.5"/>
+<rect x="1462" y="509.333" width="136" height="39.3333" rx="6" fill="#ffffff" stroke="#0f766e" stroke-width="2.5"/>
+<rect x="1462" y="558.667" width="136" height="39.3333" rx="6" fill="#fce7f3" stroke="#be185d" stroke-width="2.5"/>
+<path d="M1620,460 L1860,460" fill="none" stroke="#14213d" stroke-width="6" stroke-linejoin="round" marker-end="url(#arrow_14213d)"/>
+<text x="1860" y="440" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" text-anchor="end"><tspan font-size="22" font-weight="bold" fill="#14213d">down_data</tspan></text>
+<path d="M1620,580 L1860,580" fill="none" stroke="#2563eb" stroke-width="3.5" stroke-linejoin="round" marker-end="url(#arrow_2563eb)"/>
+<text x="1630" y="568" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" text-anchor="start"><tspan font-size="18" font-weight="normal" fill="#0f766e">not empty</tspan></text>
+<text x="1860" y="568" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" text-anchor="end"><tspan font-size="22" font-weight="bold" fill="#2563eb">down_vld</tspan></text>
+<circle cx="1790" cy="580" r="6" fill="#2563eb"/>
+<path d="M1790,580 L1790,685 L1720,685" fill="none" stroke="#2563eb" stroke-width="3.5" stroke-linejoin="round" marker-end="url(#arrow_2563eb)"/>
+<path d="M1860,715 L1720,715" fill="none" stroke="#2563eb" stroke-width="3.5" stroke-linejoin="round" marker-end="url(#arrow_2563eb)"/>
+<text x="1860" y="745" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" text-anchor="end"><tspan font-size="22" font-weight="bold" fill="#2563eb">down_rdy</tspan></text>
+<path d="M1720,670 H1690 A30,30 0 0 0 1690,730 H1720 Z" fill="#ffffff" stroke="#2563eb" stroke-width="4"/>
+<path d="M1660,700 L1560,700 L1560,620" fill="none" stroke="#2563eb" stroke-width="3.5" stroke-linejoin="round" marker-end="url(#arrow_2563eb)"/>
+<circle cx="1560" cy="700" r="6" fill="#2563eb"/>
+<text x="1610" y="690" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" text-anchor="middle"><tspan font-size="20" font-weight="normal" fill="#2563eb">pop</tspan></text>
+<path d="M1560,700 L1560,790 L1180,790" fill="none" stroke="#2563eb" stroke-width="3.5" stroke-linejoin="round" marker-end="url(#arrow_2563eb)"/>
+<text x="1200" y="780" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" text-anchor="start"><tspan font-size="22" font-weight="bold" fill="#b45309">+1</tspan></text>
+<circle cx="350" cy="580" r="6" fill="#2563eb"/>
+<path d="M350,580 L350,740 L600,740" fill="none" stroke="#2563eb" stroke-width="3.5" stroke-linejoin="round" marker-end="url(#arrow_2563eb)"/>
+<text x="580" y="730" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" text-anchor="end"><tspan font-size="22" font-weight="bold" fill="#b45309">−1</tspan></text>
+<rect x="600" y="700" width="580" height="160" rx="18" fill="#fef3c7" stroke="#b45309" stroke-width="4"/>
+<text x="890" y="748" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" text-anchor="middle"><tspan font-size="30" font-weight="bold" fill="#b45309">Credit counter</tspan></text>
+<text x="890" y="790" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" text-anchor="middle"><tspan font-size="22" font-weight="bold" fill="#be185d">6</tspan><tspan dx="6.16" font-size="22" font-weight="normal" fill="#14213d">at reset · −1 on accept · +1 on pop</tspan></text>
+<text x="890" y="828" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" text-anchor="middle"><tspan font-size="22" font-weight="normal" fill="#14213d">up_rdy = credits ≠ 0 or pop</tspan></text>
+<text x="890" y="905" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" text-anchor="middle"><tspan font-size="24" font-weight="bold" fill="#b45309">credits + in flight + in FIFO = 6</tspan></text>
+<path d="M600,820 L60,820" fill="none" stroke="#2563eb" stroke-width="3.5" stroke-linejoin="round" marker-end="url(#arrow_2563eb)"/>
+<text x="70" y="808" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" text-anchor="start"><tspan font-size="22" font-weight="bold" fill="#2563eb">up_rdy</tspan></text>
+<circle cx="200" cy="820" r="6" fill="#2563eb"/>
+<path d="M200,820 L200,595 L250,595" fill="none" stroke="#2563eb" stroke-width="3.5" stroke-linejoin="round" marker-end="url(#arrow_2563eb)"/>
+<path d="M80,1045 L150,1045" fill="none" stroke="#14213d" stroke-width="6" stroke-linejoin="round"/>
+<text x="165" y="1052" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" text-anchor="start"><tspan font-size="20" font-weight="normal" fill="#5c677d">data</tspan></text>
+<path d="M260,1045 L330,1045" fill="none" stroke="#2563eb" stroke-width="3.5" stroke-linejoin="round"/>
+<text x="345" y="1052" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" text-anchor="start"><tspan font-size="20" font-weight="normal" fill="#5c677d">valid and handshake</tspan></text>
+<rect x="580" y="1035" width="70" height="20" rx="4" fill="#fce7f3" stroke="#be185d" stroke-width="3"/>
+<text x="665" y="1052" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" text-anchor="start"><tspan font-size="20" font-weight="normal" fill="#5c677d">changed from the lab's design</tspan></text>
+</svg>

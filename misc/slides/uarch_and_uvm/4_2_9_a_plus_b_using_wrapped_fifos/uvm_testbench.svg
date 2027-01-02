@@ -1,0 +1,84 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1920" height="1080" viewBox="0 0 1920 1080">
+<defs><marker id="arrow_14213d" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="3.6" markerHeight="3.6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#14213d"/></marker><marker id="arrow_7c3aed" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="3.6" markerHeight="3.6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#7c3aed"/></marker><marker id="arrow_b45309" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="3.6" markerHeight="3.6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#b45309"/></marker></defs>
+<rect x="0" y="0" width="1920" height="1080" rx="0" fill="#ffffff"/>
+<text x="80" y="95" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" text-anchor="start"><tspan font-size="52" font-weight="bold" fill="#14213d">UVM testbench</tspan><tspan dx="26.88" font-size="32" font-weight="normal" fill="#5c677d">for a_plus_b_using_wrapped_fifos</tspan></text>
+<text x="1860" y="1052" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" text-anchor="end"><tspan font-size="16" font-weight="normal" fill="#5c677d">Image created by Claude Opus 5.5 xHigh from the prompt and code by Yuri Panchul</tspan></text>
+<rect x="60" y="140" width="1800" height="650" rx="24" fill="#eef2ff" stroke="#4338ca" stroke-width="4"/>
+<text x="90" y="185" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" text-anchor="start"><tspan font-size="30" font-weight="bold" fill="#4338ca">Test</tspan><tspan dx="20.16" font-size="24" font-weight="normal" fill="#5c677d">starts sequences, configures the environment</tspan></text>
+<rect x="90" y="205" width="1740" height="555" rx="22" fill="#ffffff" stroke="#475569" stroke-width="4"/>
+<text x="120" y="247" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" text-anchor="start"><tspan font-size="28" font-weight="bold" fill="#475569">Environment</tspan></text>
+<rect x="120" y="265" width="940" height="160" rx="20" fill="#fef3c7" stroke="#b45309" stroke-width="4"/>
+<text x="145" y="355" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" text-anchor="start"><tspan font-size="28" font-weight="bold" fill="#b45309">Scoreboard</tspan></text>
+<rect x="420" y="290" width="240" height="110" rx="14" fill="#ffffff" stroke="#b45309" stroke-width="4"/>
+<text x="540" y="333" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" text-anchor="middle"><tspan font-size="26" font-weight="bold" fill="#14213d">Model</tspan></text>
+<text x="540" y="380" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" text-anchor="middle"><tspan font-size="34" font-weight="bold" fill="#b45309">a + b</tspan></text>
+<rect x="780" y="290" width="240" height="110" rx="14" fill="#ffffff" stroke="#b45309" stroke-width="4"/>
+<text x="900" y="340" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" text-anchor="middle"><tspan font-size="26" font-weight="bold" fill="#14213d">Compare</tspan></text>
+<text x="900" y="372" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" text-anchor="middle"><tspan font-size="20" font-weight="normal" fill="#5c677d">in order</tspan></text>
+<path d="M660,345 L780,345" fill="none" stroke="#b45309" stroke-width="6" stroke-linejoin="round" marker-end="url(#arrow_b45309)"/>
+<rect x="1100" y="265" width="700" height="160" rx="20" fill="#dcfce7" stroke="#15803d" stroke-width="4"/>
+<text x="1450" y="337" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" text-anchor="middle"><tspan font-size="30" font-weight="bold" fill="#15803d">Coverage</tspan></text>
+<text x="1450" y="377" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" text-anchor="middle"><tspan font-size="22" font-weight="normal" fill="#5c677d">a only · b only · both · back-pressure</tspan></text>
+<rect x="120" y="500" width="440" height="240" rx="20" fill="#dbeafe" stroke="#1d4ed8" stroke-width="4"/>
+<text x="140" y="538" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" text-anchor="start"><tspan font-size="26" font-weight="bold" fill="#1d4ed8">Agent a</tspan><tspan dx="16.8" font-size="20" font-weight="normal" fill="#5c677d">random a, gaps</tspan></text>
+<rect x="135" y="560" width="120" height="110" rx="14" fill="#ffffff" stroke="#1d4ed8" stroke-width="4"/>
+<text x="195" y="622" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" text-anchor="middle"><tspan font-size="20" font-weight="bold" fill="#14213d">Sequencer</tspan></text>
+<rect x="285" y="560" width="120" height="110" rx="14" fill="#ffffff" stroke="#1d4ed8" stroke-width="4"/>
+<text x="345" y="622" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" text-anchor="middle"><tspan font-size="20" font-weight="bold" fill="#14213d">Driver</tspan></text>
+<rect x="425" y="560" width="120" height="110" rx="14" fill="#ffffff" stroke="#1d4ed8" stroke-width="4"/>
+<text x="485" y="622" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" text-anchor="middle"><tspan font-size="20" font-weight="bold" fill="#14213d">Monitor</tspan></text>
+<path d="M255,615 L285,615" fill="none" stroke="#14213d" stroke-width="6" stroke-linejoin="round" marker-end="url(#arrow_14213d)"/>
+<rect x="600" y="500" width="440" height="240" rx="20" fill="#dbeafe" stroke="#1d4ed8" stroke-width="4"/>
+<text x="620" y="538" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" text-anchor="start"><tspan font-size="26" font-weight="bold" fill="#1d4ed8">Agent b</tspan><tspan dx="16.8" font-size="20" font-weight="normal" fill="#5c677d">random b, gaps</tspan></text>
+<rect x="615" y="560" width="120" height="110" rx="14" fill="#ffffff" stroke="#1d4ed8" stroke-width="4"/>
+<text x="675" y="622" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" text-anchor="middle"><tspan font-size="20" font-weight="bold" fill="#14213d">Sequencer</tspan></text>
+<rect x="765" y="560" width="120" height="110" rx="14" fill="#ffffff" stroke="#1d4ed8" stroke-width="4"/>
+<text x="825" y="622" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" text-anchor="middle"><tspan font-size="20" font-weight="bold" fill="#14213d">Driver</tspan></text>
+<rect x="905" y="560" width="120" height="110" rx="14" fill="#ffffff" stroke="#1d4ed8" stroke-width="4"/>
+<text x="965" y="622" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" text-anchor="middle"><tspan font-size="20" font-weight="bold" fill="#14213d">Monitor</tspan></text>
+<path d="M735,615 L765,615" fill="none" stroke="#14213d" stroke-width="6" stroke-linejoin="round" marker-end="url(#arrow_14213d)"/>
+<rect x="1360" y="500" width="440" height="240" rx="20" fill="#dbeafe" stroke="#1d4ed8" stroke-width="4"/>
+<text x="1780" y="538" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" text-anchor="end"><tspan font-size="26" font-weight="bold" fill="#1d4ed8">Sum agent</tspan><tspan dx="16.8" font-size="20" font-weight="normal" fill="#5c677d">back-pressure</tspan></text>
+<rect x="1665" y="560" width="120" height="110" rx="14" fill="#ffffff" stroke="#1d4ed8" stroke-width="4"/>
+<text x="1725" y="622" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" text-anchor="middle"><tspan font-size="20" font-weight="bold" fill="#14213d">Sequencer</tspan></text>
+<rect x="1525" y="560" width="120" height="110" rx="14" fill="#ffffff" stroke="#1d4ed8" stroke-width="4"/>
+<text x="1585" y="622" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" text-anchor="middle"><tspan font-size="20" font-weight="bold" fill="#14213d">Driver</tspan></text>
+<rect x="1375" y="560" width="120" height="110" rx="14" fill="#ffffff" stroke="#1d4ed8" stroke-width="4"/>
+<text x="1435" y="622" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" text-anchor="middle"><tspan font-size="20" font-weight="bold" fill="#14213d">Monitor</tspan></text>
+<path d="M1665,615 L1645,615" fill="none" stroke="#14213d" stroke-width="6" stroke-linejoin="round" marker-end="url(#arrow_14213d)"/>
+<path d="M485,560 L485,462" fill="none" stroke="#7c3aed" stroke-width="5" stroke-linejoin="round" stroke-dasharray="14 10"/>
+<text x="495" y="490" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" text-anchor="start"><tspan font-size="20" font-weight="bold" fill="#7c3aed">a</tspan></text>
+<path d="M965,560 L965,462" fill="none" stroke="#7c3aed" stroke-width="5" stroke-linejoin="round" stroke-dasharray="14 10"/>
+<text x="975" y="490" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" text-anchor="start"><tspan font-size="20" font-weight="bold" fill="#7c3aed">b</tspan></text>
+<path d="M1435,560 L1435,462" fill="none" stroke="#7c3aed" stroke-width="5" stroke-linejoin="round" stroke-dasharray="14 10"/>
+<text x="1445" y="490" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" text-anchor="start"><tspan font-size="20" font-weight="bold" fill="#7c3aed">sum</tspan></text>
+<path d="M485,462 L1435,462" fill="none" stroke="#7c3aed" stroke-width="5" stroke-linejoin="round" stroke-dasharray="14 10"/>
+<path d="M720,462 L720,425" fill="none" stroke="#7c3aed" stroke-width="5" stroke-linejoin="round" marker-end="url(#arrow_7c3aed)"/>
+<path d="M1300,462 L1300,425" fill="none" stroke="#7c3aed" stroke-width="5" stroke-linejoin="round" marker-end="url(#arrow_7c3aed)"/>
+<rect x="285" y="820" width="260" height="80" rx="16" fill="#ccfbf1" stroke="#0f766e" stroke-width="4"/>
+<text x="415" y="852" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" text-anchor="middle"><tspan font-size="22" font-weight="bold" fill="#0f766e">Interface a</tspan></text>
+<text x="415" y="882" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" text-anchor="middle"><tspan font-size="18" font-weight="normal" fill="#5c677d">valid · ready · data</tspan></text>
+<rect x="765" y="820" width="260" height="80" rx="16" fill="#ccfbf1" stroke="#0f766e" stroke-width="4"/>
+<text x="895" y="852" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" text-anchor="middle"><tspan font-size="22" font-weight="bold" fill="#0f766e">Interface b</tspan></text>
+<text x="895" y="882" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" text-anchor="middle"><tspan font-size="18" font-weight="normal" fill="#5c677d">valid · ready · data</tspan></text>
+<rect x="1375" y="820" width="270" height="80" rx="16" fill="#ccfbf1" stroke="#0f766e" stroke-width="4"/>
+<text x="1510" y="852" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" text-anchor="middle"><tspan font-size="22" font-weight="bold" fill="#0f766e">Interface sum</tspan></text>
+<text x="1510" y="882" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" text-anchor="middle"><tspan font-size="18" font-weight="normal" fill="#5c677d">valid · ready · data</tspan></text>
+<rect x="1080" y="810" width="240" height="190" rx="20" fill="#1f2937"/>
+<text x="1200" y="885" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" text-anchor="middle"><tspan font-size="44" font-weight="bold" fill="#ffffff">DUT</tspan></text>
+<text x="1200" y="925" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" text-anchor="middle"><tspan font-size="20" font-weight="normal" fill="#cbd5e1">a + b with</tspan></text>
+<text x="1200" y="952" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" text-anchor="middle"><tspan font-size="20" font-weight="normal" fill="#cbd5e1">wrapped FIFOs</tspan></text>
+<path d="M345,670 L345,820" fill="none" stroke="#14213d" stroke-width="6" stroke-linejoin="round" marker-end="url(#arrow_14213d)"/>
+<path d="M485,820 L485,670" fill="none" stroke="#14213d" stroke-width="6" stroke-linejoin="round" marker-end="url(#arrow_14213d)"/>
+<path d="M825,670 L825,820" fill="none" stroke="#14213d" stroke-width="6" stroke-linejoin="round" marker-end="url(#arrow_14213d)"/>
+<path d="M965,820 L965,670" fill="none" stroke="#14213d" stroke-width="6" stroke-linejoin="round" marker-end="url(#arrow_14213d)"/>
+<path d="M1585,670 L1585,820" fill="none" stroke="#14213d" stroke-width="6" stroke-linejoin="round" marker-end="url(#arrow_14213d)"/>
+<path d="M1435,820 L1435,670" fill="none" stroke="#14213d" stroke-width="6" stroke-linejoin="round" marker-end="url(#arrow_14213d)"/>
+<path d="M1025,860 L1080,860" fill="none" stroke="#14213d" stroke-width="6" stroke-linejoin="round" marker-end="url(#arrow_14213d)"/>
+<path d="M445,900 L445,965 L1080,965" fill="none" stroke="#14213d" stroke-width="6" stroke-linejoin="round" marker-end="url(#arrow_14213d)"/>
+<path d="M1320,860 L1375,860" fill="none" stroke="#14213d" stroke-width="6" stroke-linejoin="round" marker-end="url(#arrow_14213d)"/>
+<path d="M80,1045 L150,1045" fill="none" stroke="#14213d" stroke-width="6" stroke-linejoin="round"/>
+<text x="165" y="1052" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" text-anchor="start"><tspan font-size="20" font-weight="normal" fill="#5c677d">pin-level signals</tspan></text>
+<path d="M360,1045 L430,1045" fill="none" stroke="#7c3aed" stroke-width="5" stroke-linejoin="round" stroke-dasharray="14 10"/>
+<text x="445" y="1052" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" text-anchor="start"><tspan font-size="20" font-weight="normal" fill="#5c677d">transactions</tspan></text>
+</svg>

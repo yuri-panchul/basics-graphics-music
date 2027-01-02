@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1920" height="1080" viewBox="0 0 1920 1080">
+<defs><marker id="arrow_14213d" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="3.6" markerHeight="3.6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#14213d"/></marker></defs>
+<rect x="0" y="0" width="1920" height="1080" rx="0" fill="#ffffff"/>
+<text x="80" y="95" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" text-anchor="start"><tspan font-size="52" font-weight="bold" fill="#14213d">Current testbench</tspan><tspan dx="26.88" font-size="32" font-weight="normal" fill="#5c677d">tb.sv of the lab</tspan></text>
+<text x="1860" y="1052" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" text-anchor="end"><tspan font-size="16" font-weight="normal" fill="#5c677d">Image created by Claude Opus 5.5 xHigh from the prompt and code by Yuri Panchul</tspan></text>
+<text x="80" y="140" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" text-anchor="start"><tspan font-size="26" font-weight="normal" fill="#5c677d">One module: directed and random handshakes on a, b and sum, two queues as the model, a log and counters</tspan></text>
+<rect x="60" y="170" width="1800" height="820" rx="24" fill="#f8fafc" stroke="#475569" stroke-width="4"/>
+<text x="90" y="212" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" text-anchor="start"><tspan font-size="28" font-weight="bold" fill="#475569">module tb</tspan></text>
+<rect x="100" y="240" width="540" height="504" rx="20" fill="#dbeafe" stroke="#1d4ed8" stroke-width="4"/>
+<text x="125" y="285" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" text-anchor="start"><tspan font-size="30" font-weight="bold" fill="#1d4ed8">Stimulus</tspan><tspan dx="18.48" font-size="22" font-weight="normal" fill="#5c677d">initial and always blocks</tspan></text>
+<rect x="125" y="310" width="490" height="44" rx="10" fill="#ffffff" stroke="#1d4ed8" stroke-width="2.5"/>
+<text x="143" y="340" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" text-anchor="start"><tspan font-size="22" font-weight="bold" fill="#1d4ed8">1</tspan><tspan dx="18.48" font-size="22" font-weight="normal" fill="#14213d">Reset · 3 cycles</tspan></text>
+<rect x="125" y="364" width="490" height="44" rx="10" fill="#ffffff" stroke="#1d4ed8" stroke-width="2.5"/>
+<text x="143" y="394" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" text-anchor="start"><tspan font-size="22" font-weight="bold" fill="#1d4ed8">2</tspan><tspan dx="18.48" font-size="22" font-weight="normal" fill="#14213d">Back-to-back · 20 cycles</tspan></text>
+<rect x="125" y="418" width="490" height="44" rx="10" fill="#ffffff" stroke="#1d4ed8" stroke-width="2.5"/>
+<text x="143" y="448" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" text-anchor="start"><tspan font-size="22" font-weight="bold" fill="#1d4ed8">3</tspan><tspan dx="18.48" font-size="22" font-weight="normal" fill="#14213d">Only a: b_valid = 0 · 20 cycles</tspan></text>
+<rect x="125" y="472" width="490" height="44" rx="10" fill="#ffffff" stroke="#1d4ed8" stroke-width="2.5"/>
+<text x="143" y="502" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" text-anchor="start"><tspan font-size="22" font-weight="bold" fill="#1d4ed8">4</tspan><tspan dx="18.48" font-size="22" font-weight="normal" fill="#14213d">Only b: a_valid = 0 · 20 cycles</tspan></text>
+<rect x="125" y="526" width="490" height="44" rx="10" fill="#ffffff" stroke="#1d4ed8" stroke-width="2.5"/>
+<text x="143" y="556" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" text-anchor="start"><tspan font-size="22" font-weight="bold" fill="#1d4ed8">5</tspan><tspan dx="18.48" font-size="22" font-weight="normal" fill="#14213d">Back-pressure: sum_ready = 0 · 20 cycles</tspan></text>
+<rect x="125" y="580" width="490" height="44" rx="10" fill="#ffffff" stroke="#1d4ed8" stroke-width="2.5"/>
+<text x="143" y="610" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" text-anchor="start"><tspan font-size="22" font-weight="bold" fill="#1d4ed8">6</tspan><tspan dx="18.48" font-size="22" font-weight="normal" fill="#14213d">Random until 100 sums</tspan></text>
+<rect x="125" y="634" width="490" height="44" rx="10" fill="#ffffff" stroke="#1d4ed8" stroke-width="2.5"/>
+<text x="143" y="664" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" text-anchor="start"><tspan font-size="22" font-weight="bold" fill="#1d4ed8">7</tspan><tspan dx="18.48" font-size="22" font-weight="normal" fill="#14213d">Drain · 2 × depth + 3 cycles</tspan></text>
+<text x="125" y="719" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" text-anchor="start"><tspan font-size="22" font-weight="bold" fill="#1d4ed8">Data</tspan><tspan dx="18.48" font-size="22" font-weight="normal" fill="#14213d">random after each accepted transfer</tspan></text>
+<rect x="830" y="340" width="260" height="220" rx="18" fill="#1f2937"/>
+<text x="960" y="430" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" text-anchor="middle"><tspan font-size="48" font-weight="bold" fill="#ffffff">DUT</tspan></text>
+<text x="960" y="475" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" text-anchor="middle"><tspan font-size="22" font-weight="normal" fill="#cbd5e1">a + b using</tspan></text>
+<text x="960" y="505" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" text-anchor="middle"><tspan font-size="22" font-weight="normal" fill="#cbd5e1">wrapped FIFOs</tspan></text>
+<path d="M640,410 L830,410" fill="none" stroke="#14213d" stroke-width="6" stroke-linejoin="round" marker-end="url(#arrow_14213d)"/>
+<text x="750" y="395" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" text-anchor="middle"><tspan font-size="18" font-weight="normal" fill="#14213d">a, b: valid, data</tspan></text>
+<path d="M830,470 L640,470" fill="none" stroke="#14213d" stroke-width="6" stroke-linejoin="round" marker-end="url(#arrow_14213d)"/>
+<text x="735" y="497" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" text-anchor="middle"><tspan font-size="18" font-weight="normal" fill="#14213d">a_ready, b_ready</tspan></text>
+<path d="M640,610 L1190,610 L1190,530 L1090,530" fill="none" stroke="#14213d" stroke-width="6" stroke-linejoin="round" marker-end="url(#arrow_14213d)"/>
+<text x="960" y="598" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" text-anchor="middle"><tspan font-size="18" font-weight="normal" fill="#14213d">sum_ready</tspan></text>
+<path d="M1090,410 L1280,410" fill="none" stroke="#14213d" stroke-width="6" stroke-linejoin="round" marker-end="url(#arrow_14213d)"/>
+<text x="1185" y="395" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" text-anchor="middle"><tspan font-size="18" font-weight="normal" fill="#14213d">sum_valid, sum_data</tspan></text>
+<circle cx="658" cy="410" r="8" fill="#14213d"/>
+<path d="M658,410 L658,300 L1280,300" fill="none" stroke="#14213d" stroke-width="6" stroke-linejoin="round" marker-end="url(#arrow_14213d)"/>
+<text x="960" y="288" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" text-anchor="middle"><tspan font-size="18" font-weight="normal" fill="#14213d">a and b transfers</tspan></text>
+<rect x="1280" y="240" width="540" height="504" rx="20" fill="#fef3c7" stroke="#b45309" stroke-width="4"/>
+<text x="1305" y="285" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" text-anchor="start"><tspan font-size="30" font-weight="bold" fill="#b45309">Checker</tspan><tspan dx="18.48" font-size="22" font-weight="normal" fill="#5c677d">always and final blocks</tspan></text>
+<rect x="1305" y="310" width="490" height="44" rx="10" fill="#ffffff" stroke="#b45309" stroke-width="2.5"/>
+<text x="1323" y="340" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" text-anchor="start"><tspan font-size="22" font-weight="bold" fill="#b45309">1</tspan><tspan dx="18.48" font-size="22" font-weight="normal" fill="#14213d">Start after the first reset</tspan></text>
+<rect x="1305" y="364" width="490" height="44" rx="10" fill="#ffffff" stroke="#b45309" stroke-width="2.5"/>
+<text x="1323" y="394" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" text-anchor="start"><tspan font-size="22" font-weight="bold" fill="#b45309">2</tspan><tspan dx="18.48" font-size="22" font-weight="normal" fill="#14213d">Push a_data and b_data into two queues</tspan></text>
+<rect x="1305" y="418" width="490" height="44" rx="10" fill="#ffffff" stroke="#b45309" stroke-width="2.5"/>
+<text x="1323" y="448" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" text-anchor="start"><tspan font-size="22" font-weight="bold" fill="#b45309">3</tspan><tspan dx="18.48" font-size="22" font-weight="normal" fill="#14213d">Pop both on each sum transfer</tspan></text>
+<rect x="1305" y="472" width="490" height="44" rx="10" fill="#ffffff" stroke="#b45309" stroke-width="2.5"/>
+<text x="1323" y="502" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" text-anchor="start"><tspan font-size="22" font-weight="bold" fill="#b45309">4</tspan><tspan dx="18.48" font-size="22" font-weight="normal" fill="#14213d">Expect sum_data = a + b</tspan></text>
+<rect x="1305" y="526" width="490" height="44" rx="10" fill="#ffffff" stroke="#b45309" stroke-width="2.5"/>
+<text x="1323" y="556" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" text-anchor="start"><tspan font-size="22" font-weight="bold" fill="#b45309">5</tspan><tspan dx="18.48" font-size="22" font-weight="normal" fill="#14213d">ERROR on mismatch or unexpected sum</tspan></text>
+<rect x="1305" y="580" width="490" height="44" rx="10" fill="#ffffff" stroke="#b45309" stroke-width="2.5"/>
+<text x="1323" y="610" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" text-anchor="start"><tspan font-size="22" font-weight="bold" fill="#b45309">6</tspan><tspan dx="18.48" font-size="22" font-weight="normal" fill="#14213d">final: both queues must be empty</tspan></text>
+<rect x="1305" y="634" width="490" height="44" rx="10" fill="#ffffff" stroke="#b45309" stroke-width="2.5"/>
+<text x="1323" y="664" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" text-anchor="start"><tspan font-size="22" font-weight="bold" fill="#b45309">7</tspan><tspan dx="18.48" font-size="22" font-weight="normal" fill="#14213d">final: a, b and sum counts must match</tspan></text>
+<text x="1305" y="719" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" text-anchor="start"><tspan font-size="22" font-weight="bold" fill="#b45309">Model</tspan><tspan dx="18.48" font-size="22" font-weight="normal" fill="#14213d">a queue for a and a queue for b</tspan></text>
+<rect x="100" y="784" width="400" height="166" rx="18" fill="#ffffff" stroke="#475569" stroke-width="4"/>
+<text x="300" y="837" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" text-anchor="middle"><tspan font-size="28" font-weight="bold" fill="#475569">Clock and timeout</tspan></text>
+<text x="300" y="875" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" text-anchor="middle"><tspan font-size="22" font-weight="normal" fill="#5c677d">period 10 time units</tspan></text>
+<text x="300" y="909" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" text-anchor="middle"><tspan font-size="22" font-weight="normal" fill="#5c677d">$finish after 10,000 cycles</tspan></text>
+<rect x="540" y="784" width="400" height="166" rx="18" fill="#ffffff" stroke="#475569" stroke-width="4"/>
+<text x="740" y="837" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" text-anchor="middle"><tspan font-size="28" font-weight="bold" fill="#475569">Log</tspan></text>
+<text x="740" y="875" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" text-anchor="middle"><tspan font-size="22" font-weight="normal" fill="#5c677d">a line per cycle: rst and</tspan></text>
+<text x="740" y="909" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" text-anchor="middle"><tspan font-size="22" font-weight="normal" fill="#5c677d">valid, ready, data of a, b, sum</tspan></text>
+<rect x="980" y="784" width="400" height="166" rx="18" fill="#ffffff" stroke="#475569" stroke-width="4"/>
+<text x="1180" y="837" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" text-anchor="middle"><tspan font-size="28" font-weight="bold" fill="#475569">Waveform</tspan></text>
+<text x="1180" y="875" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" text-anchor="middle"><tspan font-size="22" font-weight="normal" fill="#5c677d">$dumpvars under Icarus,</tspan></text>
+<text x="1180" y="909" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" text-anchor="middle"><tspan font-size="22" font-weight="normal" fill="#5c677d">all the signals</tspan></text>
+<rect x="1420" y="784" width="400" height="166" rx="18" fill="#dcfce7" stroke="#15803d" stroke-width="4"/>
+<text x="1620" y="837" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" text-anchor="middle"><tspan font-size="28" font-weight="bold" fill="#15803d">Performance counters</tspan></text>
+<text x="1620" y="875" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" text-anchor="middle"><tspan font-size="22" font-weight="normal" fill="#5c677d">cycles and transfers,</tspan></text>
+<text x="1620" y="909" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" text-anchor="middle"><tspan font-size="22" font-weight="normal" fill="#5c677d">the sums printed at the end</tspan></text>
+</svg>

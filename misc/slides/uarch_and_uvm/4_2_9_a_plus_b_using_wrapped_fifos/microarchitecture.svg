@@ -1,0 +1,75 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1920" height="1080" viewBox="0 0 1920 1080">
+<defs><marker id="arrow_14213d" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="3.6" markerHeight="3.6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#14213d"/></marker><marker id="arrow_2563eb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="3.6" markerHeight="3.6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2563eb"/></marker></defs>
+<rect x="0" y="0" width="1920" height="1080" rx="0" fill="#ffffff"/>
+<text x="80" y="95" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" text-anchor="start"><tspan font-size="52" font-weight="bold" fill="#14213d">Microarchitecture</tspan><tspan dx="26.88" font-size="32" font-weight="normal" fill="#5c677d">of a_plus_b_using_wrapped_fifos</tspan></text>
+<text x="1860" y="1052" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" text-anchor="end"><tspan font-size="16" font-weight="normal" fill="#5c677d">Image created by Claude Opus 5.5 xHigh from the prompt and code by Yuri Panchul</tspan></text>
+<text x="80" y="140" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" text-anchor="start"><tspan font-size="26" font-weight="normal" fill="#5c677d">a and b wait in their own FIFOs; a sum moves on only when both are there and the sum FIFO has room</tspan></text>
+<rect x="1480" y="36" width="380" height="84" rx="14" fill="#dcfce7" stroke="#15803d" stroke-width="3"/>
+<text x="1670" y="72" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" text-anchor="middle"><tspan font-size="26" font-weight="bold" fill="#15803d">1 sum per cycle</tspan></text>
+<text x="1670" y="104" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" text-anchor="middle"><tspan font-size="20" font-weight="normal" fill="#5c677d">back-to-back · latency 2 cycles</tspan></text>
+<path d="M195,262 L470,262" fill="none" stroke="#2563eb" stroke-width="3.5" stroke-linejoin="round" marker-end="url(#arrow_2563eb)"/>
+<path d="M195,300 L470,300" fill="none" stroke="#14213d" stroke-width="6" stroke-linejoin="round" marker-end="url(#arrow_14213d)"/>
+<path d="M470,338 L195,338" fill="none" stroke="#2563eb" stroke-width="3.5" stroke-linejoin="round" marker-end="url(#arrow_2563eb)"/>
+<text x="462" y="360" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" text-anchor="end"><tspan font-size="18" font-weight="normal" fill="#0f766e">not full</tspan></text>
+<text x="180" y="269" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" text-anchor="end"><tspan font-size="20" font-weight="bold" fill="#2563eb">a_valid</tspan></text>
+<text x="180" y="307" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" text-anchor="end"><tspan font-size="20" font-weight="bold" fill="#14213d">a_data</tspan></text>
+<text x="180" y="345" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" text-anchor="end"><tspan font-size="20" font-weight="bold" fill="#2563eb">a_ready</tspan></text>
+<text x="600" y="222" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" text-anchor="middle"><tspan font-size="24" font-weight="bold" fill="#0f766e">FIFO a</tspan></text>
+<rect x="470" y="235" width="260" height="130" rx="14" fill="#ccfbf1" stroke="#0f766e" stroke-width="4"/>
+<rect x="488" y="251" width="48.5" height="98" rx="6" fill="#ffffff" stroke="#0f766e" stroke-width="2.5"/>
+<rect x="546.5" y="251" width="48.5" height="98" rx="6" fill="#ffffff" stroke="#0f766e" stroke-width="2.5"/>
+<rect x="605" y="251" width="48.5" height="98" rx="6" fill="#ffffff" stroke="#0f766e" stroke-width="2.5"/>
+<rect x="663.5" y="251" width="48.5" height="98" rx="6" fill="#ffffff" stroke="#0f766e" stroke-width="2.5"/>
+<path d="M730,262 L860,262" fill="none" stroke="#2563eb" stroke-width="3.5" stroke-linejoin="round" marker-end="url(#arrow_2563eb)"/>
+<path d="M730,300 L860,300" fill="none" stroke="#14213d" stroke-width="6" stroke-linejoin="round" marker-end="url(#arrow_14213d)"/>
+<path d="M860,338 L730,338" fill="none" stroke="#2563eb" stroke-width="3.5" stroke-linejoin="round" marker-end="url(#arrow_2563eb)"/>
+<text x="740" y="250" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" text-anchor="start"><tspan font-size="18" font-weight="normal" fill="#0f766e">not empty</tspan></text>
+<path d="M195,722 L470,722" fill="none" stroke="#2563eb" stroke-width="3.5" stroke-linejoin="round" marker-end="url(#arrow_2563eb)"/>
+<path d="M195,760 L470,760" fill="none" stroke="#14213d" stroke-width="6" stroke-linejoin="round" marker-end="url(#arrow_14213d)"/>
+<path d="M470,798 L195,798" fill="none" stroke="#2563eb" stroke-width="3.5" stroke-linejoin="round" marker-end="url(#arrow_2563eb)"/>
+<text x="462" y="820" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" text-anchor="end"><tspan font-size="18" font-weight="normal" fill="#0f766e">not full</tspan></text>
+<text x="180" y="729" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" text-anchor="end"><tspan font-size="20" font-weight="bold" fill="#2563eb">b_valid</tspan></text>
+<text x="180" y="767" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" text-anchor="end"><tspan font-size="20" font-weight="bold" fill="#14213d">b_data</tspan></text>
+<text x="180" y="805" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" text-anchor="end"><tspan font-size="20" font-weight="bold" fill="#2563eb">b_ready</tspan></text>
+<text x="600" y="682" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" text-anchor="middle"><tspan font-size="24" font-weight="bold" fill="#0f766e">FIFO b</tspan></text>
+<rect x="470" y="695" width="260" height="130" rx="14" fill="#ccfbf1" stroke="#0f766e" stroke-width="4"/>
+<rect x="488" y="711" width="48.5" height="98" rx="6" fill="#ffffff" stroke="#0f766e" stroke-width="2.5"/>
+<rect x="546.5" y="711" width="48.5" height="98" rx="6" fill="#ffffff" stroke="#0f766e" stroke-width="2.5"/>
+<rect x="605" y="711" width="48.5" height="98" rx="6" fill="#ffffff" stroke="#0f766e" stroke-width="2.5"/>
+<rect x="663.5" y="711" width="48.5" height="98" rx="6" fill="#ffffff" stroke="#0f766e" stroke-width="2.5"/>
+<path d="M730,722 L860,722" fill="none" stroke="#2563eb" stroke-width="3.5" stroke-linejoin="round" marker-end="url(#arrow_2563eb)"/>
+<path d="M730,760 L860,760" fill="none" stroke="#14213d" stroke-width="6" stroke-linejoin="round" marker-end="url(#arrow_14213d)"/>
+<path d="M860,798 L730,798" fill="none" stroke="#2563eb" stroke-width="3.5" stroke-linejoin="round" marker-end="url(#arrow_2563eb)"/>
+<text x="740" y="710" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" text-anchor="start"><tspan font-size="18" font-weight="normal" fill="#0f766e">not empty</tspan></text>
+<rect x="860" y="215" width="380" height="630" rx="20" fill="#fef3c7" stroke="#b45309" stroke-width="4"/>
+<text x="1050" y="440" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" text-anchor="middle"><tspan font-size="32" font-weight="bold" fill="#b45309">Join</tspan></text>
+<text x="1050" y="470" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" text-anchor="middle"><tspan font-size="20" font-weight="normal" fill="#5c677d">combinational</tspan></text>
+<text x="1050" y="555" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" text-anchor="middle"><tspan font-size="60" font-weight="bold" fill="#14213d">a + b</tspan></text>
+<text x="1050" y="630" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" text-anchor="middle"><tspan font-size="20" font-weight="normal" fill="#14213d">sum valid = a valid and b valid</tspan></text>
+<text x="1050" y="665" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" text-anchor="middle"><tspan font-size="20" font-weight="normal" fill="#14213d">a ready = b valid and sum ready</tspan></text>
+<text x="1050" y="700" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" text-anchor="middle"><tspan font-size="20" font-weight="normal" fill="#14213d">b ready = a valid and sum ready</tspan></text>
+<path d="M1240,492 L1370,492" fill="none" stroke="#2563eb" stroke-width="3.5" stroke-linejoin="round" marker-end="url(#arrow_2563eb)"/>
+<path d="M1240,530 L1370,530" fill="none" stroke="#14213d" stroke-width="6" stroke-linejoin="round" marker-end="url(#arrow_14213d)"/>
+<path d="M1370,568 L1240,568" fill="none" stroke="#2563eb" stroke-width="3.5" stroke-linejoin="round" marker-end="url(#arrow_2563eb)"/>
+<text x="1362" y="590" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" text-anchor="end"><tspan font-size="18" font-weight="normal" fill="#0f766e">not full</tspan></text>
+<text x="1500" y="452" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" text-anchor="middle"><tspan font-size="24" font-weight="bold" fill="#0f766e">FIFO sum</tspan></text>
+<rect x="1370" y="465" width="260" height="130" rx="14" fill="#ccfbf1" stroke="#0f766e" stroke-width="4"/>
+<rect x="1388" y="481" width="48.5" height="98" rx="6" fill="#ffffff" stroke="#0f766e" stroke-width="2.5"/>
+<rect x="1446.5" y="481" width="48.5" height="98" rx="6" fill="#ffffff" stroke="#0f766e" stroke-width="2.5"/>
+<rect x="1505" y="481" width="48.5" height="98" rx="6" fill="#ffffff" stroke="#0f766e" stroke-width="2.5"/>
+<rect x="1563.5" y="481" width="48.5" height="98" rx="6" fill="#ffffff" stroke="#0f766e" stroke-width="2.5"/>
+<path d="M1630,492 L1735,492" fill="none" stroke="#2563eb" stroke-width="3.5" stroke-linejoin="round" marker-end="url(#arrow_2563eb)"/>
+<path d="M1630,530 L1735,530" fill="none" stroke="#14213d" stroke-width="6" stroke-linejoin="round" marker-end="url(#arrow_14213d)"/>
+<path d="M1735,568 L1630,568" fill="none" stroke="#2563eb" stroke-width="3.5" stroke-linejoin="round" marker-end="url(#arrow_2563eb)"/>
+<text x="1640" y="480" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" text-anchor="start"><tspan font-size="18" font-weight="normal" fill="#0f766e">not empty</tspan></text>
+<text x="1750" y="499" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" text-anchor="start"><tspan font-size="20" font-weight="bold" fill="#2563eb">sum_valid</tspan></text>
+<text x="1750" y="537" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" text-anchor="start"><tspan font-size="20" font-weight="bold" fill="#14213d">sum_data</tspan></text>
+<text x="1750" y="575" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" text-anchor="start"><tspan font-size="20" font-weight="bold" fill="#2563eb">sum_ready</tspan></text>
+<rect x="470" y="893" width="1160" height="96" rx="14" fill="#f8fafc" stroke="#475569" stroke-width="2.5"/>
+<text x="1050" y="932" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" text-anchor="middle"><tspan font-size="22" font-weight="bold" fill="#14213d">Each FIFO</tspan><tspan dx="6.16" font-size="22" font-weight="normal" fill="#14213d">is flip_flop_fifo wrapped in valid/ready: ready = not full, valid = not empty</tspan></text>
+<text x="1050" y="966" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" text-anchor="middle"><tspan font-size="20" font-weight="normal" fill="#5c677d">push and pop on valid and ready · 4 entries in tb.sv and lab_top.sv, 10 by default</tspan></text>
+<path d="M80,1045 L150,1045" fill="none" stroke="#14213d" stroke-width="6" stroke-linejoin="round"/>
+<text x="165" y="1052" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" text-anchor="start"><tspan font-size="20" font-weight="normal" fill="#5c677d">data</tspan></text>
+<path d="M260,1045 L330,1045" fill="none" stroke="#2563eb" stroke-width="3.5" stroke-linejoin="round"/>
+<text x="345" y="1052" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" text-anchor="start"><tspan font-size="20" font-weight="normal" fill="#5c677d">valid and ready</tspan></text>
+</svg>
